@@ -25,12 +25,14 @@ export default function PrivacyPage() {
       <h2>Visit counting</h2>
       <p>The website also runs a cookieless visit counter operated for the clinic by RTSTICS. It records pages viewed and clicks on booking, phone and contact links. It sets no cookies and stores no identifiers: visits are grouped with a code that changes every day and cannot be traced back to you. Because it uses no cookies, it is not controlled by the analytics buttons.</p>
       <h2>Clinic chat</h2>
-      <p>The website also provides a clinic chat service supplied through RTSTICS. The cookie buttons control Google Analytics, Google Ads measurement and Datafast; they do not control information you send through chat. Avoid sharing sensitive medical details in chat and contact the clinic for an appropriate way to discuss your care.</p>
+      <p>The website also provides a clinic chat service supplied through RTSTICS. The chat is an automated assistant that uses artificial intelligence. It is not a physiotherapist, and it cannot assess your condition or give medical advice. The cookie buttons control Google Analytics, Google Ads measurement and Datafast; they do not control information you send through chat. Avoid sharing sensitive medical details in chat and contact the clinic for an appropriate way to discuss your care.</p>
       <h2>Service providers</h2>
-      <p>We use service providers to run the website: Vercel (hosting), Google (analytics and advertising measurement), Datafast (analytics), Resend (email delivery for appointment requests), RTSTICS (visit counter and chat) and Juvonno (online booking). Some of them process information outside Canada, including in the United States, where it may be accessible to courts and authorities under local law.</p>
+      <p>We use service providers to run the website: Vercel (hosting), Google (analytics, advertising measurement and call reports for calls made from advertisements), Datafast (analytics), Resend (email delivery for appointment requests), RTSTICS (visit counter and chat) and Juvonno (online booking). Some of them process information outside Canada, including in the United States, where it may be accessible to courts and authorities under local law.</p>
       <h2>Appointment requests</h2>
       <p>The appointment request form asks for your name and phone number, and optionally your email address, how the visit will be covered (for example MPI, WCB or extended health benefits), a preferred day or time, and a short message. We collect this only to contact you and arrange your appointment. It is sent to the clinic by email through our email delivery provider; the website itself does not keep a copy in a database. Please do not include details about your condition or medical history in the form. Those are collected by the clinic directly when you book or attend.</p>
       <p>Sending the form is your consent to our using those details to respond to you. We do not use them for marketing, we do not add you to a mailing list, and we never pass them to Google or any advertising service.</p>
+      <h2>Phone calls from Google advertisements</h2>
+      <p>Our Google advertisements can show a call button. When you call the clinic from an advertisement, Google connects the call through a forwarding number and gives the clinic a call report: your phone number and area code, when the call started, how long it lasted and whether it was answered. We use this only to see how many calls the advertising brings in. Tapping a phone number on this website only records that a tap happened; the website does not send your number to Google.</p>
       <h2>How long information is kept</h2>
       <ul>
         <li><strong>Google Analytics:</strong> visit and event information linked to a cookie or identifier is deleted by Google after 14 months. Aggregated, non-identifying totals are kept longer for year-over-year reporting.</li>
@@ -47,7 +49,7 @@ export default function PrivacyPage() {
       <h2>Contacting the clinic</h2>
       <p>Contact the clinic for questions about personal information, clinical records, or appropriate ways to share health information, or to ask what information we hold about you, request a correction, or raise a privacy concern.</p>
       <p>Email <a href={`mailto:${COMPANY_CONTACT.EMAIL}`}>{COMPANY_CONTACT.EMAIL}</a> or call <a href={`tel:${COMPANY_CONTACT.PHONE}`}>{COMPANY_CONTACT.PHONE_DISPLAY}</a>.</p>
-      <p className="text-sm text-gray-500">Last updated: November 25, 2026.</p>
+      <p className="text-sm text-gray-500">Last updated: November 29, 2026.</p>
       <p><Link href="/">Return to the website</Link></p>
     </div>
   </main>
