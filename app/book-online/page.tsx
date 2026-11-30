@@ -60,7 +60,7 @@ export default function BookOnlinePage() {
   const ratingLabel = `Rated ${GOOGLE_RATING.value} out of 5 from ${GOOGLE_RATING.count} Google reviews. Read the reviews on Google.`
 
   return (
-    <main className="min-h-screen bg-white pb-20 pt-28 sm:pt-32">
+    <main className="min-h-screen bg-white pb-20 pt-6 sm:pt-10 lg:pt-12">
       <JsonLd data={getBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Book online', path: '/book-online' }])} />
 
       {/* Hero: the booking button and the rating sit beside a clinic photo. */}
