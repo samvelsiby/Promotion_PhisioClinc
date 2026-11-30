@@ -71,6 +71,7 @@ export default function GoogleAnalytics({
           gtag('consent', 'default', ${JSON.stringify({ ...consentState(initialConsent), wait_for_update: 500 })});
           gtag('set', 'ads_data_redaction', true);
           gtag('set', 'url_passthrough', true);
+          gtag('set', 'linker', { domains: ['promotionphysiotherapy.ca', 'pmphysio.juvonno.com'] });
           gtag('js', new Date());
           gtag('config', '${measurementId}', {
             anonymize_ip: true,
