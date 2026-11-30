@@ -20,8 +20,10 @@ import { isProductionAnalyticsHost } from '@/lib/analyticsEvents'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-const PASSTHROUGH = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id', 'gclid', 'gbraid', 'wbraid', 'fbclid', 'msclkid'] as const
+const PASSTHROUGH = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id', 'gclid', 'gbraid', 'wbraid', '_gl', 'fbclid', 'msclkid'] as const
+const MAX_LENGTH: Partial<Record<(typeof PASSTHROUGH)[number], number>> = { _gl: 600 }
 const SRC_PATTERN = /^[a-z0-9-]{1,40}$/
+const CLICK_ID_PATTERN = /^[A-Za-z0-9_-]{4,200}$/
 
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams
@@ -29,39 +31,32 @@ export async function GET(request: NextRequest) {
   const attribution: Record<string, string> = {}
   for (const key of PASSTHROUGH) {
     const value = params.get(key)
-    if (value && value.length <= 200) {
+    if (value && value.length <= (MAX_LENGTH[key] ?? 200)) {
       target.searchParams.set(key, value)
       attribution[key] = value
     }
   }
 
-  // Booking buttons link to /book?src=..., so the ad click id is only in the
-  // address when gtag passed it along (visitor has not accepted cookies). Once
-  // cookies are accepted the id lives in Google's own _gcl_aw cookie instead
-  // ("GCL.<timestamp>.<gclid>"). Read it from there so the portal's Google Ads
-  // tag can still credit the booking to the ad.
-  if (!attribution.gclid && !attribution.gbraid && !attribution.wbraid) {
-    const stored = request.cookies.get('_gcl_aw')?.value.split('.')[2]
-    if (stored && /^[A-Za-z0-9_-]{10,200}$/.test(stored)) {
-      target.searchParams.set('gclid', stored)
-      attribution.gclid = stored
+  // Booking buttons link to /book?src=..., so the ad click id is usually not in
+  // the address. Once the visitor accepts advertising cookies, Google stores it
+  // in _gcl_aw ("GCL.<timestamp>.<gclid>") or _gcl_gb ("GCL.<timestamp>.<gbraid>").
+  // Those cookies only exist after ad-storage consent: gtag does not write them
+  // while consent is denied, and CookieConsent deletes them on "Reject optional".
+  // So their presence is the consent check for this fallback.
+  if (!attribution.gclid && !attribution.gbraid && !attribution.wbraid && !attribution._gl) {
+    const fromCookie = (name: string) => {
+      const value = request.cookies.get(name)?.value.split('.')[2]
+      return value && CLICK_ID_PATTERN.test(value) ? value : ''
     }
-  }
-
-  // The portal's Google Ads tag stores the click id in a cookie, so only hand it
-  // over when the visitor accepted advertising cookies here (Google only writes
-  // _gcl_aw / _gcl_gb after that). Otherwise drop it and keep just the anonymous
-  // "came from an ad" marker the portal's step counter uses.
-  const adsConsent = Boolean(request.cookies.get('_gcl_aw') || request.cookies.get('_gcl_gb'))
-  if (!adsConsent) {
-    let hadClickId = false
-    for (const key of ['gclid', 'gbraid', 'wbraid'] as const) {
-      if (target.searchParams.has(key)) {
-        target.searchParams.delete(key)
-        hadClickId = true
-      }
+    const gclid = fromCookie('_gcl_aw')
+    const gbraid = gclid ? '' : fromCookie('_gcl_gb')
+    if (gclid) {
+      target.searchParams.set('gclid', gclid)
+      attribution.gclid = gclid
+    } else if (gbraid) {
+      target.searchParams.set('gbraid', gbraid)
+      attribution.gbraid = gbraid
     }
-    if (hadClickId && !target.searchParams.has('utm_medium')) target.searchParams.set('utm_medium', 'cpc')
   }
 
   const srcRaw = params.get('src') || ''
