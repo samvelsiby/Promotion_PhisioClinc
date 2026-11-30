@@ -48,6 +48,22 @@ export async function GET(request: NextRequest) {
     }
   }
 
+  // The portal's Google Ads tag stores the click id in a cookie, so only hand it
+  // over when the visitor accepted advertising cookies here (Google only writes
+  // _gcl_aw / _gcl_gb after that). Otherwise drop it and keep just the anonymous
+  // "came from an ad" marker the portal's step counter uses.
+  const adsConsent = Boolean(request.cookies.get('_gcl_aw') || request.cookies.get('_gcl_gb'))
+  if (!adsConsent) {
+    let hadClickId = false
+    for (const key of ['gclid', 'gbraid', 'wbraid'] as const) {
+      if (target.searchParams.has(key)) {
+        target.searchParams.delete(key)
+        hadClickId = true
+      }
+    }
+    if (hadClickId && !target.searchParams.has('utm_medium')) target.searchParams.set('utm_medium', 'cpc')
+  }
+
   const srcRaw = params.get('src') || ''
   const src = SRC_PATTERN.test(srcRaw) ? srcRaw : 'unknown'
   const page = refererPath(request)
