@@ -20,7 +20,7 @@ import { isProductionAnalyticsHost } from '@/lib/analyticsEvents'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-const PASSTHROUGH = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'gbraid', 'wbraid', 'fbclid', 'msclkid'] as const
+const PASSTHROUGH = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id', 'gclid', 'gbraid', 'wbraid', 'fbclid', 'msclkid'] as const
 const SRC_PATTERN = /^[a-z0-9-]{1,40}$/
 
 export async function GET(request: NextRequest) {
@@ -32,6 +32,19 @@ export async function GET(request: NextRequest) {
     if (value && value.length <= 200) {
       target.searchParams.set(key, value)
       attribution[key] = value
+    }
+  }
+
+  // Booking buttons link to /book?src=..., so the ad click id is only in the
+  // address when gtag passed it along (visitor has not accepted cookies). Once
+  // cookies are accepted the id lives in Google's own _gcl_aw cookie instead
+  // ("GCL.<timestamp>.<gclid>"). Read it from there so the portal's Google Ads
+  // tag can still credit the booking to the ad.
+  if (!attribution.gclid && !attribution.gbraid && !attribution.wbraid) {
+    const stored = request.cookies.get('_gcl_aw')?.value.split('.')[2]
+    if (stored && /^[A-Za-z0-9_-]{10,200}$/.test(stored)) {
+      target.searchParams.set('gclid', stored)
+      attribution.gclid = stored
     }
   }
 
