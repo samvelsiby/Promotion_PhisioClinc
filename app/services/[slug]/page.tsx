@@ -8,9 +8,33 @@ import { getServiceBySlug, getAllServiceSlugs } from '../serviceData'
 import { allBentoItems } from '@/components/BentoGrid/bentoItems'
 import { Calendar } from 'lucide-react'
 import { pageMetadata } from '@/lib/metadata'
+import { normalizeHref } from '@/lib/links'
 import { getServiceSeoTitle, getServiceSeoDescription, getServiceH1 } from '@/lib/serviceSeo'
 import JsonLd from '@/components/JsonLd'
-import { getServiceSchema, getBreadcrumbSchema } from '@/lib/schema'
+import { getServiceSchema, getBreadcrumbSchema, getFaqPageSchema } from '@/lib/schema'
+import { serviceGuides, relatedCareLinks } from '@/lib/serviceGuides'
+
+// Guide copy marks links as [label](/path); "book:<placement>" is the tracked booking link.
+function GuideText({ text }: { text: string }) {
+  return <>{text.split(/(\[[^\]]+\]\([^)]+\))/g).map((part, index) => {
+    const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part)
+    if (!link) return part
+    if (link[2].startsWith('book:')) {
+      const placement = link[2].slice(5)
+      return <a key={index} className="underline" href={bookingHref(placement)} data-rt-goal={`book-${placement}`}>{link[1]}</a>
+    }
+    return <Link key={index} className="underline" href={link[2]}>{link[1]}</Link>
+  })}</>
+}
+
+function GuideList({ items }: { items: string[] }) {
+  return <ul className="space-y-3">
+    {items.map((item) => <li key={item} className="flex gap-3">
+      <span className="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-[#EC1C24]" />
+      <span className="text-gray-700"><GuideText text={item} /></span>
+    </li>)}
+  </ul>
+}
 
 interface ServicePageProps {
   params: { slug: string }
@@ -23,7 +47,8 @@ export function generateStaticParams() {
 export function generateMetadata({ params }: ServicePageProps) {
   const service = getServiceBySlug(params.slug)
   if (!service) notFound()
-  return pageMetadata(getServiceSeoTitle(service.title), getServiceSeoDescription(params.slug, service.description), `/services/${params.slug}`, service.imageSrc)
+  const guide = serviceGuides[params.slug]
+  return pageMetadata(guide?.seoTitle ?? getServiceSeoTitle(service.title), guide?.seoDescription ?? getServiceSeoDescription(params.slug, service.description), `/services/${params.slug}`, service.imageSrc)
 }
 
 export const revalidate = 60
@@ -36,8 +61,10 @@ export default async function ServicePage({ params }: ServicePageProps) {
   }
 
   const patientInfo = servicePatientInfo[params.slug]
+  const guide = serviceGuides[params.slug]
+  const relatedCare = relatedCareLinks[params.slug] ?? []
   const posts = await fetchBlogPosts()
-  const patientGuides = posts.filter(article => article.relatedLinks?.some(link => link.href === `/services/${params.slug}`))
+  const patientGuides = posts.filter(article => article.relatedLinks?.some(link => normalizeHref(link.href)?.href === `/services/${params.slug}`))
 
   // Get related services from the same category
   const relatedServices = allBentoItems
@@ -53,7 +80,8 @@ export default async function ServicePage({ params }: ServicePageProps) {
 
   return (
     <main className="min-h-screen bg-gray-50 py-12 sm:py-16 lg:py-20">
-      <JsonLd data={getServiceSchema({ name: service.title, description: service.description, path: `/services/${params.slug}` })} />
+      <JsonLd data={getServiceSchema({ name: service.title, description: guide?.summary ?? service.description, path: `/services/${params.slug}` })} />
+      {guide && <JsonLd data={getFaqPageSchema(guide.faqs, `/services/${params.slug}`)} />}
       <JsonLd data={getBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'What We Treat', path: '/what-we-treat' }, { name: service.title, path: `/services/${params.slug}` }])} />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
@@ -74,10 +102,10 @@ export default async function ServicePage({ params }: ServicePageProps) {
                 {service.category}
               </p>
               <h1 className="text-3xl font-bold text-gray-900 sm:text-4xl lg:text-5xl mb-4">
-                {getServiceH1(service.title)}
+                {guide?.h1 ?? getServiceH1(service.title)}
               </h1>
               <p className="text-lg text-gray-600 leading-relaxed">
-                {service.description}
+                {guide?.summary ?? service.description}
               </p>
             </header>
 
@@ -100,8 +128,30 @@ export default async function ServicePage({ params }: ServicePageProps) {
               <h3 className="mt-6 text-lg font-semibold">Related patient guides</h3>
               <ul className="mt-3 space-y-3">{patientGuides.map(article => <li key={article.slug}><Link href={`/blogs/${article.slug}`} className="text-[#c8101e] underline underline-offset-4">{article.title}</Link></li>)}</ul>
             </section>}
+            {guide && <>
+              {guide.sections.map((section) => <section key={section.heading}>
+                <h2 className="text-2xl font-bold text-gray-900 mb-4">{section.heading}</h2>
+                {section.paragraphs?.map((text) => <p key={text} className="mb-4 text-gray-700 leading-relaxed"><GuideText text={text} /></p>)}
+                {section.list && <GuideList items={section.list} />}
+                {section.closing?.map((text) => <p key={text} className="mt-4 text-gray-700 leading-relaxed"><GuideText text={text} /></p>)}
+              </section>)}
+              <section id="faq">
+                <h2 className="text-2xl font-bold text-gray-900 mb-4">Frequently asked questions</h2>
+                <div className="space-y-6">
+                  {guide.faqs.map((faq) => <div key={faq.question}>
+                    <h3 className="text-lg font-semibold text-gray-900">{faq.question}</h3>
+                    <p className="mt-2 text-gray-700 leading-relaxed">{faq.answer}</p>
+                  </div>)}
+                </div>
+              </section>
+              <section>
+                <h2 className="text-2xl font-bold text-gray-900 mb-4">{guide.visit.heading}</h2>
+                {guide.visit.paragraphs.map((text) => <p key={text} className="mb-4 text-gray-700 leading-relaxed"><GuideText text={text} /></p>)}
+              </section>
+            </>}
+
             {/* Overview */}
-            {service.overview && (
+            {!guide && service.overview && (
               <section>
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">Overview</h2>
                 <p className="text-gray-700 leading-relaxed">
@@ -111,7 +161,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
             )}
 
             {/* What We Treat */}
-            {service.whatWeTreat.length > 0 && (
+            {!guide && service.whatWeTreat.length > 0 && (
               <section>
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">What We Treat</h2>
                 <ul className="space-y-3">
@@ -126,7 +176,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
             )}
 
             {/* Treatment Approach */}
-            {service.treatmentApproach.length > 0 && (
+            {!guide && service.treatmentApproach.length > 0 && (
               <section>
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">Our Treatment Approach</h2>
                 <ul className="space-y-3">
@@ -141,7 +191,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
             )}
 
             {/* Benefits */}
-            {service.benefits.length > 0 && (
+            {!guide && service.benefits.length > 0 && (
               <section>
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">Care Goals</h2>
                 <ul className="space-y-3">
@@ -156,7 +206,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
             )}
 
             {/* When to Seek Help */}
-            {service.whenToSeekHelp.length > 0 && (
+            {!guide && service.whenToSeekHelp.length > 0 && (
               <section>
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">When to Seek Help</h2>
                 <ul className="space-y-3">
@@ -182,6 +232,10 @@ export default async function ServicePage({ params }: ServicePageProps) {
                 <p className="mt-4 text-sm text-gray-600">Further information: <a className="underline" href={patientInfo.source.url}>{patientInfo.source.label}</a>.</p>
               </section>
             </>}
+
+            {relatedCare.length > 0 && <p className="text-gray-700 leading-relaxed">
+              Related care at Pro-Motion: {relatedCare.map((link, index) => <span key={link.href}>{index > 0 && ', '}<Link className="underline" href={link.href}>{link.label}</Link></span>)}.
+            </p>}
 
             {/* CTA Section */}
             <section className="bg-white rounded-2xl p-8 shadow-sm border border-gray-200">

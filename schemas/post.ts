@@ -1,4 +1,5 @@
 import {defineField, defineType} from 'sanity'
+import {isCleanSlug, slugify} from '../lib/slug'
 
 export default defineType({
   name: 'post',
@@ -15,11 +16,14 @@ export default defineType({
       name: 'slug',
       title: 'Slug',
       type: 'slug',
+      description: 'The article address. Lowercase words joined by hyphens: no spaces, capitals or apostrophes. Do not change it after publishing without adding a redirect.',
       options: {
         source: 'title',
         maxLength: 96,
+        slugify: (input: string) => slugify(input),
       },
-      validation: (rule) => rule.required(),
+      validation: (rule) => rule.required().custom((slug) =>
+        !slug?.current || isCleanSlug(slug.current) || 'Use lowercase letters, numbers and single hyphens only, for example knee-pain-on-stairs.'),
     }),
     defineField({
       name: 'mainImage',

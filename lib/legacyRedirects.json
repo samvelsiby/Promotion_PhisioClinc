@@ -1,0 +1,7 @@
+[
+  { "source": "/what-we-treat/shoulder-pain-relief", "destination": "/services/shoulder-pain-relief" },
+  { "source": "/what-we-treat/foot-ankle-pain-relief", "destination": "/services/foot-ankle-pain-relief" },
+  { "source": "/blogs/1-5-signs-its-time-to-see-a-physiotherapist", "destination": "/blogs/1-5-signs-it-s-time-to-see-a-physiotherapist" },
+  { "source": "/blogs/how-to-safely-return-to-work-after-back-injury", "destination": "/blogs/back-pain-sciatica-assessment-winnipeg" },
+  { "source": "/blogs/how-to-help-elderly-with-transfers-to-prevent-falls", "destination": "/blogs/fall-prevention-physiotherapy-in-winnipeg-protecting-seniors-from-the-rising-risk-of-falls" }
+]
