@@ -111,6 +111,20 @@ export function getFaqSchema() {
   }
 }
 
+/** FAQPage markup for a page that shows these questions and answers in its visible content. */
+export function getFaqPageSchema(items: { question: string; answer: string }[], path: string) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    '@id': `${SITE_URL}${path}#faq`,
+    mainEntity: items.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: { '@type': 'Answer', text: item.answer },
+    })),
+  }
+}
+
 export function getBreadcrumbSchema(items: { name: string; path: string }[]) {
   return {
     '@context': 'https://schema.org',
