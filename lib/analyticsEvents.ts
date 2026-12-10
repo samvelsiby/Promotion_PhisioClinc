@@ -76,7 +76,7 @@ export function recordClinicEvent(event: ClinicEvent, location?: string) {
 // through the same Google tag and Consent Mode as everything else: cookieless,
 // anonymous pings until the visitor accepts optional cookies. Parameters are fixed
 // labels chosen in code, never anything the visitor typed.
-//   booking_prompt_view        card appeared        prompt_trigger: delay | scroll | return
+//   booking_prompt_view        card appeared        prompt_trigger: delay | scroll | return | test
 //   booking_prompt_expand      form opened by a tap
 //   booking_prompt_form_start  first value typed or autofilled
 //   booking_prompt_close       card dismissed       close_method: button | escape
@@ -99,7 +99,7 @@ export type PromptEvent =
   | 'booking_prompt_cookie_settings'
   | 'booking_prompt_send_error'
 
-export function recordPromptEvent(event: PromptEvent, params: { prompt_trigger?: 'delay' | 'scroll' | 'return'; close_method?: 'button' | 'escape' } = {}) {
+export function recordPromptEvent(event: PromptEvent, params: { prompt_trigger?: 'delay' | 'scroll' | 'return' | 'test'; close_method?: 'button' | 'escape' } = {}) {
   const clean = Object.fromEntries(Object.entries(params).filter(([, value]) => value)) as Record<string, string>
   if (!canSend(event, clean)) return
   try {

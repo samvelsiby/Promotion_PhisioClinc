@@ -36,7 +36,12 @@ const DAY = 24 * 60 * 60 * 1000
 // Pages that already lead with a booking form or are not for patients.
 const EXCLUDED = ['/request-appointment', '/book-online', '/book', '/privacy', '/careers', '/studio']
 
-type Trigger = 'delay' | 'scroll' | 'return'
+type Trigger = 'delay' | 'scroll' | 'return' | 'test'
+
+// Opening any page with ?booking-card=show forgets an earlier close on this device
+// and shows the card at once. For the clinic and Rtstics to check it on their own
+// phones; counted in GA with prompt_trigger "test" so it can be filtered out.
+const TEST_PARAM = 'booking-card'
 
 function hiddenUntil(): number {
   try {
@@ -64,6 +69,14 @@ export default function BookingPrompt() {
   // Decide when the card is due. It only arms once per page load.
   useEffect(() => {
     if (excluded || visible || pendingTrigger || dismissed) return
+    const url = new URL(window.location.href)
+    if (url.searchParams.get(TEST_PARAM) === 'show') {
+      try { localStorage.removeItem(STORAGE_KEY); sessionStorage.removeItem(SESSION_KEY) } catch { /* ignore */ }
+      url.searchParams.delete(TEST_PARAM)
+      window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash)
+      setPendingTrigger('test')
+      return
+    }
     if (hiddenUntil() > Date.now()) return
 
     let returning = false

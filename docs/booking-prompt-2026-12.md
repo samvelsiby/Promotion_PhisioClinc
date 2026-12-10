@@ -12,6 +12,10 @@ Added 2026-12-09 on branch `booking-prompt`. Code: `components/BookingPrompt.tsx
 - **Close (✕ or Esc)**: the card stays hidden for 7 days. After a request is sent it stays hidden for 30 days.
 - Requests go through the existing `/api/contact` (Resend email to the clinic). The email now ends with "Sent from: Book with us card on /page-path" so reception can see where each request came from.
 
+## Checking it on your own phone
+
+Once you close the card, that device hides it for 7 days, so it can look broken when you test. Open any page with `?booking-card=show` to clear that and show the card at once, for example https://www.promotionphysiotherapy.ca/?booking-card=show. GA counts these views with `prompt_trigger` = `test`, so they can be filtered out.
+
 ## Compliance
 
 - **Cookies**: the card sets no cookies. Its close and "already shown" flags live in local and session storage, hold only a date or a 1, and are never sent anywhere. The privacy notice (`/privacy`) now discloses this and the measurement below. "Last updated" is now December 9, 2026.
