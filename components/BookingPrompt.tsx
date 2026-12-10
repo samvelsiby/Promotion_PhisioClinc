@@ -13,10 +13,9 @@ import { COMPANY_CONTACT, GOOGLE_RATING, bookingHref } from '@/lib/constants'
 // "Book with us" card, mounted once in the root layout so it reaches every page
 // an advertisement can land on.
 //
-// Built to stay out of the way (and clear of Google's intrusive-interstitial rules):
-// it never covers the page on arrival, waits until the visitor has read a little
-// (DELAY_MS or SCROLL_SHARE of the page), and never appears while the cookie banner
-// is open. It opens with the two-field form showing: a corner card on larger
+// Timing is the owner's choice (2026-12-09): it appears soon after landing, once the
+// visitor has had a glimpse of the page (DELAY_MS, or sooner at SCROLL_SHARE), and
+// never while the cookie banner is open. It opens with the two-field form showing: a corner card on larger
 // screens, a short bottom sheet on phones (kept to under half the screen, with no
 // auto-focus so the keyboard never pops up unasked). Minimise shrinks it to a slim
 // bar, and later pages in the same visit show only that bar.
@@ -26,7 +25,9 @@ import { COMPANY_CONTACT, GOOGLE_RATING, bookingHref } from '@/lib/constants'
 
 const STORAGE_KEY = 'promotion-booking-prompt-v1'
 const SESSION_KEY = 'promotion-booking-prompt-shown'
-const DELAY_MS = 9000
+// Google discourages phone pop-ups that cover content right after arriving from search;
+// if Ads landing-page experience drops, raise this first.
+const DELAY_MS = 2500
 const SCROLL_SHARE = 0.3
 const HIDE_AFTER_CLOSE_DAYS = 7
 const HIDE_AFTER_REQUEST_DAYS = 30
