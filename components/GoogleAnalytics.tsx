@@ -32,14 +32,16 @@ export default function GoogleAnalytics({
 
   // GA4 enhanced measurement already records history-based page changes.
   // Count intentional clinic-link clicks separately from completed enquiries.
+  // The listener runs everywhere so clicks can be checked locally; recordClinicEvent
+  // itself refuses to send anything off the production host.
   useEffect(() => {
-    if (!measurementId || !isProductionAnalyticsHost(window.location.hostname)) return;
-    setEnabled(true);
+    if (!measurementId) return;
+    if (isProductionAnalyticsHost(window.location.hostname)) setEnabled(true);
     const trackClick = (event: MouseEvent) => {
       if (!(event.target instanceof Element)) return;
       const link = event.target.closest('a');
       if (!link) return;
-      const hit = clinicLinkEvent(link.href);
+      const hit = clinicLinkEvent(link.href, link.dataset.trackLocation);
       if (hit) recordClinicEvent(hit.event, hit.location);
     };
     document.addEventListener('click', trackClick);

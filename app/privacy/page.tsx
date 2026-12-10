@@ -31,6 +31,7 @@ export default function PrivacyPage() {
       <p>We use service providers to run the website: Vercel (hosting), Google (analytics, advertising measurement and call reports for calls made from advertisements), Datafast (analytics), Resend (email delivery for appointment requests), RTSTICS (visit counter and chat) and Juvonno (online booking). Some of them process information outside Canada, including in the United States, where it may be accessible to courts and authorities under local law.</p>
       <h2>Appointment requests</h2>
       <p>The appointment request form asks for your name and phone number, and optionally your email address, how the visit will be covered (for example MPI, WCB or extended health benefits), a preferred day or time, and a short message. We collect this only to contact you and arrange your appointment. It is sent to the clinic by email through our email delivery provider; the website itself does not keep a copy in a database. Please do not include details about your condition or medical history in the form. Those are collected by the clinic directly when you book or attend.</p>
+      <p>The same short form also appears in a “Book with us” card on most pages, asking only for your name and phone number. If you close the card, your browser’s local storage remembers that for 7 days (30 days after you send a request) so it does not keep reappearing; this stores only a date, no identifier, and is never sent to us or anyone else. We count how often the card is shown, opened, minimised and closed, which of its links and buttons are used, and whether a request failed to send, through Google Analytics, under the same cookie choice described above: until you accept optional cookies, these are anonymous totals only. What you type into the card is never part of that count.</p>
       <p>Sending the form is your consent to our using those details to respond to you. We do not use them for marketing, we do not add you to a mailing list, and we never pass them to Google or any advertising service.</p>
       <h2>Phone calls from Google advertisements</h2>
       <p>Our Google advertisements can show a call button. When you call the clinic from an advertisement, Google connects the call through a forwarding number and gives the clinic a call report: your phone number and area code, when the call started, how long it lasted and whether it was answered. We use this only to see how many calls the advertising brings in. Tapping a phone number on this website only records that a tap happened; the website does not send your number to Google.</p>
@@ -39,6 +40,7 @@ export default function PrivacyPage() {
         <li><strong>Google Analytics:</strong> visit and event information linked to a cookie or identifier is deleted by Google after 14 months. Aggregated, non-identifying totals are kept longer for year-over-year reporting.</li>
         <li><strong>Google Ads measurement:</strong> if you accept optional cookies after arriving from an advertisement, the advertising cookie expires after 90 days.</li>
         <li><strong>Your cookie choice:</strong> remembered in your browser for up to 180 days, or until you clear it.</li>
+        <li><strong>Closing the “Book with us” card:</strong> remembered in your browser for 7 days (30 days after a request), or until you clear it.</li>
         <li><strong>Booking-step counts and the visit counter:</strong> these hold no identifying information. They are kept as totals for reporting.</li>
         <li><strong>Appointment requests:</strong> kept in the clinic’s email only as long as needed to respond and arrange your visit. Information that becomes part of your clinical record is kept by the clinic under the rules that apply to health records in Manitoba, not under this website notice.</li>
       </ul>
@@ -50,7 +52,7 @@ export default function PrivacyPage() {
       <h2>Contacting the clinic</h2>
       <p>Contact the clinic for questions about personal information, clinical records, or appropriate ways to share health information, or to ask what information we hold about you, request a correction, or raise a privacy concern.</p>
       <p>Email <a href={`mailto:${COMPANY_CONTACT.EMAIL}`}>{COMPANY_CONTACT.EMAIL}</a> or call <a href={`tel:${COMPANY_CONTACT.PHONE}`}>{COMPANY_CONTACT.PHONE_DISPLAY}</a>.</p>
-      <p className="text-sm text-gray-500">Last updated: November 30, 2026.</p>
+      <p className="text-sm text-gray-500">Last updated: December 9, 2026.</p>
       <p><Link href="/">Return to the website</Link></p>
     </div>
   </main>
