@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { CalendarDays, ChevronDown, ChevronUp, Lock, Phone, Star, X } from 'lucide-react'
+import { CalendarDays, ChevronUp, Lock, Phone, Star, X } from 'lucide-react'
 import AppointmentRequestForm from './AppointmentRequestForm'
 import { useCookieConsent } from './CookieConsent'
 import { recordPromptEvent } from '@/lib/analyticsEvents'
@@ -13,35 +13,58 @@ import { COMPANY_CONTACT, GOOGLE_RATING, bookingHref } from '@/lib/constants'
 // "Book with us" card, mounted once in the root layout so it reaches every page
 // an advertisement can land on.
 //
-// Timing is the owner's choice (2026-12-09): it appears soon after landing, once the
-// visitor has had a glimpse of the page (DELAY_MS, or sooner at SCROLL_SHARE), and
-// never while the cookie banner is open. It opens with the two-field form showing: a corner card on larger
-// screens, a short bottom sheet on phones (kept to under half the screen, with no
-// auto-focus so the keyboard never pops up unasked). Minimise shrinks it to a slim
-// bar, and later pages in the same visit show only that bar.
+// Behaviour is the owner's choice (2026-12-09):
+// - It opens with the two-field form soon after landing (DELAY_MS, or sooner at
+//   SCROLL_SHARE), never while the cookie banner is open. A corner card on larger
+//   screens, a short bottom sheet on phones, with no auto-focus so the keyboard never
+//   pops up unasked.
+// - Closing it (✕ or Esc) only shrinks it to a slim "Request an appointment" bar that
+//   stays at the bottom of every page for the rest of the visit.
+// - Once the visitor has been on the site MIN_VISIT_MS, the form opens again every
+//   REOPEN_EVERY_MS after it was last closed, but never while the tab is in the
+//   background or while they are typing somewhere else on the page.
+// - After a request is sent and the card closed, it stays away for
+//   HIDE_AFTER_REQUEST_DAYS on that device.
 //
 // College of Physiotherapists of Manitoba advertising rules apply to this copy:
 // no offers, no superlatives, and the rating must match Google (GOOGLE_RATING).
 
-const STORAGE_KEY = 'promotion-booking-prompt-v1'
-const SESSION_KEY = 'promotion-booking-prompt-shown'
+// v2: v1 also stored a 7-day hide after a plain close, which no longer exists.
+const STORAGE_KEY = 'promotion-booking-prompt-v2'
+const VISIT_KEY = 'promotion-booking-prompt-visit'
 // Google discourages phone pop-ups that cover content right after arriving from search;
 // if Ads landing-page experience drops, raise this first.
 const DELAY_MS = 2500
 const SCROLL_SHARE = 0.3
-const HIDE_AFTER_CLOSE_DAYS = 7
+const MIN_VISIT_MS = 3 * 60 * 1000
+const REOPEN_EVERY_MS = 5 * 60 * 1000
 const HIDE_AFTER_REQUEST_DAYS = 30
 const DAY = 24 * 60 * 60 * 1000
 
 // Pages that already lead with a booking form or are not for patients.
 const EXCLUDED = ['/request-appointment', '/book-online', '/book', '/privacy', '/careers', '/studio']
 
-type Trigger = 'delay' | 'scroll' | 'return' | 'test'
+type Trigger = 'delay' | 'scroll' | 'return' | 'reminder' | 'test'
 
-// Opening any page with ?booking-card=show forgets an earlier close on this device
-// and shows the card at once. For the clinic and Rtstics to check it on their own
+// Opening any page with ?booking-card=show forgets an earlier request on this device
+// and opens the card at once. For the clinic and Rtstics to check it on their own
 // phones; counted in GA with prompt_trigger "test" so it can be filtered out.
 const TEST_PARAM = 'booking-card'
+
+// This visit's timings, in session storage (gone when the tab closes): when the card
+// first appeared and when it was last shrunk to the bar. No identifier, never sent.
+type Visit = { start: number; collapsedAt: number | null }
+
+function readVisit(): Visit | null {
+  try {
+    const value = JSON.parse(sessionStorage.getItem(VISIT_KEY) || 'null')
+    return value && typeof value.start === 'number' ? value : null
+  } catch { return null }
+}
+
+function writeVisit(visit: Visit) {
+  try { sessionStorage.setItem(VISIT_KEY, JSON.stringify(visit)) } catch { /* Storage blocked: timings reset per page. */ }
+}
 
 function hiddenUntil(): number {
   try {
@@ -53,6 +76,13 @@ function hiddenUntil(): number {
 function hideFor(days: number) {
   // A remembered UI preference only: no identifier, never sent anywhere.
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ until: Date.now() + days * DAY })) } catch { /* Storage blocked: the card simply returns next visit. */ }
+}
+
+// True while the visitor is typing in a field that is not part of the card.
+function typingElsewhere(card: HTMLElement | null): boolean {
+  const active = document.activeElement
+  if (!active || card?.contains(active)) return false
+  return active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement || active instanceof HTMLSelectElement || (active as HTMLElement).isContentEditable
 }
 
 export default function BookingPrompt() {
@@ -71,7 +101,7 @@ export default function BookingPrompt() {
     if (excluded || visible || pendingTrigger || dismissed) return
     const url = new URL(window.location.href)
     if (url.searchParams.get(TEST_PARAM) === 'show') {
-      try { localStorage.removeItem(STORAGE_KEY); sessionStorage.removeItem(SESSION_KEY) } catch { /* ignore */ }
+      try { localStorage.removeItem(STORAGE_KEY); sessionStorage.removeItem(VISIT_KEY) } catch { /* ignore */ }
       url.searchParams.delete(TEST_PARAM)
       window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash)
       setPendingTrigger('test')
@@ -79,10 +109,9 @@ export default function BookingPrompt() {
     }
     if (hiddenUntil() > Date.now()) return
 
-    let returning = false
-    try { returning = sessionStorage.getItem(SESSION_KEY) === '1' } catch { /* ignore */ }
-    if (returning) {
-      const timer = window.setTimeout(() => setPendingTrigger('return'), 1500)
+    // Already seen this visit: bring the bar back quickly on the new page.
+    if (readVisit()) {
+      const timer = window.setTimeout(() => setPendingTrigger('return'), 600)
       return () => window.clearTimeout(timer)
     }
 
@@ -101,29 +130,58 @@ export default function BookingPrompt() {
   // Show it once it is due and the cookie banner is out of the way.
   useEffect(() => {
     if (!pendingTrigger || visible || bannerVisible || excluded || dismissed) return
-    // Opens with the form showing. A visitor who already saw it this visit gets the
-    // slim bar instead, so it does not pop open again on every page.
-    setExpanded(pendingTrigger !== 'return')
+    const now = Date.now()
+    if (pendingTrigger === 'return') {
+      // A later page in the same visit starts as the bar; the reminder clock carries on.
+      const visit = readVisit()
+      writeVisit({ start: visit?.start ?? now, collapsedAt: visit?.collapsedAt ?? now })
+      setExpanded(false)
+    } else {
+      writeVisit({ start: now, collapsedAt: null })
+      setExpanded(true)
+    }
     setVisible(true)
-    try { sessionStorage.setItem(SESSION_KEY, '1') } catch { /* ignore */ }
     recordPromptEvent('booking_prompt_view', { prompt_trigger: pendingTrigger })
   }, [pendingTrigger, visible, bannerVisible, excluded, dismissed])
 
+  // While shrunk to the bar, open the form again every REOPEN_EVERY_MS once the
+  // visitor has been here MIN_VISIT_MS.
+  useEffect(() => {
+    if (!visible || expanded || sent || excluded || bannerVisible) return
+    const check = () => {
+      const visit = readVisit()
+      if (!visit || document.visibilityState !== 'visible' || typingElsewhere(root.current)) return
+      const now = Date.now()
+      if (now - visit.start < MIN_VISIT_MS || now - (visit.collapsedAt ?? visit.start) < REOPEN_EVERY_MS) return
+      setExpanded(true)
+      recordPromptEvent('booking_prompt_view', { prompt_trigger: 'reminder' })
+    }
+    const timer = window.setInterval(check, 10_000)
+    return () => window.clearInterval(timer)
+  }, [visible, expanded, sent, excluded, bannerVisible])
+
   const close = useCallback((method: 'button' | 'escape') => {
-    hideFor(sent ? HIDE_AFTER_REQUEST_DAYS : HIDE_AFTER_CLOSE_DAYS)
-    if (!sent) recordPromptEvent('booking_prompt_close', { close_method: method })
-    setDismissed(true)
-    setVisible(false)
+    if (sent) {
+      // Request already sent: nothing more to ask, so it goes away entirely.
+      hideFor(HIDE_AFTER_REQUEST_DAYS)
+      setDismissed(true)
+      setVisible(false)
+      return
+    }
+    recordPromptEvent('booking_prompt_close', { close_method: method })
+    const visit = readVisit()
+    writeVisit({ start: visit?.start ?? Date.now(), collapsedAt: Date.now() })
+    setExpanded(false)
   }, [sent])
 
   useEffect(() => {
-    if (!visible) return
+    if (!visible || !expanded) return
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && root.current?.contains(document.activeElement)) close('escape')
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [visible, close])
+  }, [visible, expanded, close])
 
   function expand() {
     setExpanded(true)
@@ -135,12 +193,16 @@ export default function BookingPrompt() {
 
   const ratingLabel = `Rated ${GOOGLE_RATING.value} out of 5 from ${GOOGLE_RATING.count} Google reviews`
 
-  const portraits = (
-    <span className="flex shrink-0" aria-hidden="true">
-      <Image src="/team/ben-studio.png" alt="" width={40} height={48} className="h-12 w-10 rounded-lg border-2 border-white bg-gray-100 object-cover object-top" />
-      <Image src="/team/lijo-studio.png" alt="" width={40} height={48} className="-ml-2.5 h-12 w-10 rounded-lg border-2 border-white bg-gray-100 object-cover object-top" />
-    </span>
-  )
+  // Smaller on the phone bar, so "Request an appointment" fits beside the chat button.
+  const portraits = (size: 'card' | 'bar') => {
+    const face = size === 'bar' ? 'h-10 w-8 sm:h-12 sm:w-10' : 'h-12 w-10'
+    return (
+      <span className="flex shrink-0" aria-hidden="true">
+        <Image src="/team/ben-studio.png" alt="" width={40} height={48} className={`${face} rounded-lg border-2 border-white bg-gray-100 object-cover object-top`} />
+        <Image src="/team/lijo-studio.png" alt="" width={40} height={48} className={`${face} -ml-2.5 rounded-lg border-2 border-white bg-gray-100 object-cover object-top`} />
+      </span>
+    )
+  }
 
   const rating = (
     <a href={COMPANY_CONTACT.REVIEWS_URL} target="_blank" rel="noopener noreferrer" onClick={() => recordPromptEvent('booking_prompt_reviews_click')} aria-label={`${ratingLabel}. Read the reviews on Google.`} className="mt-0.5 inline-flex items-center gap-1.5 whitespace-nowrap text-xs text-gray-600 hover:text-gray-900">
@@ -164,38 +226,30 @@ export default function BookingPrompt() {
     >
       <div className={`max-h-[85dvh] overflow-y-auto border border-gray-200 bg-white text-gray-900 sm:rounded-2xl sm:shadow-[0_12px_48px_rgba(0,0,0,0.18)] ${expanded ? 'rounded-t-2xl shadow-[0_-8px_40px_rgba(0,0,0,0.16)]' : 'rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.18)]'}`}>
         {!expanded ? (
-          // Collapsed: one slim row. On phones the whole row opens the form.
-          <div className="flex items-center gap-1 py-1.5 pl-2 pr-1 sm:gap-3 sm:px-4 sm:py-3">
-            <button type="button" onClick={expand} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl p-1 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c8101e] sm:pointer-events-none sm:p-0">
-              {portraits}
-              <span className="min-w-0">
-                <span className="flex items-center gap-1 text-sm font-bold leading-tight">Book with us <ChevronUp className="h-4 w-4 text-[#c8101e] sm:hidden" aria-hidden="true" /></span>
-                <span className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-xs text-gray-600">
-                  <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
-                  <span><strong className="text-gray-900">{GOOGLE_RATING.value}</strong> · {GOOGLE_RATING.count} Google reviews</span>
-                </span>
-                <span className="sr-only">. {ratingLabel}. Request a call back.</span>
+          // Collapsed: one slim bar that stays put. The whole bar opens the form.
+          <button type="button" onClick={expand} className="flex w-full items-center gap-2 rounded-2xl py-1.5 pl-1.5 pr-2.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c8101e] sm:gap-3 sm:px-4 sm:py-3">
+            {portraits('bar')}
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center gap-1 text-sm font-bold leading-tight"><span className="truncate">Request an appointment</span><ChevronUp className="h-4 w-4 shrink-0 text-[#c8101e] sm:hidden" aria-hidden="true" /></span>
+              <span className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-xs text-gray-600">
+                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
+                <span><strong className="text-gray-900">{GOOGLE_RATING.value}</strong> · {GOOGLE_RATING.count} Google reviews</span>
               </span>
-            </button>
-            <button type="button" onClick={expand} className="hidden min-h-10 shrink-0 rounded-full bg-[#c8101e] px-4 text-sm font-semibold text-white hover:bg-[#a50d19] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c8101e] sm:block">
-              Request a call
-            </button>
-            <button type="button" onClick={() => close('button')} aria-label="Close" className={iconButton}>
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </div>
+              <span className="sr-only">. {ratingLabel}. Opens a short form.</span>
+            </span>
+            <span className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#c8101e] text-white sm:flex" aria-hidden="true">
+              <ChevronUp className="h-4 w-4" />
+            </span>
+          </button>
         ) : (
           <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-5 sm:pb-5">
             <div className="flex items-start gap-3">
-              {portraits}
+              {portraits('card')}
               <div className="min-w-0 flex-1">
                 <h2 className="text-lg font-bold leading-tight tracking-tight">Book with us</h2>
                 {rating}
               </div>
-              <button type="button" onClick={() => { setExpanded(false); recordPromptEvent('booking_prompt_minimise') }} aria-label="Minimise" className={iconButton}>
-                <ChevronDown className="h-4 w-4" aria-hidden="true" />
-              </button>
-              <button type="button" onClick={() => close('button')} aria-label="Close" className={`${iconButton} -mr-1.5`}>
+              <button type="button" onClick={() => close('button')} aria-label={sent ? 'Close' : 'Close the form'} className={`${iconButton} -mr-1.5`}>
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
