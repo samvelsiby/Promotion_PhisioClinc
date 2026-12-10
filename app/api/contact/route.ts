@@ -6,7 +6,7 @@ const resend = new Resend(process.env.RESEND_API_KEY)
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { name, phone, email, preferredTime, message, visitType, company } = body
+    const { name, phone, email, preferredTime, message, visitType, company, source, page } = body
 
     // Honeypot: real visitors never see this field. Accept quietly so bots learn nothing.
     if (typeof company === 'string' && company.trim()) {
@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Validate required fields
-    if (!name || !phone) {
+    if (typeof name !== 'string' || typeof phone !== 'string' || !name.trim() || phone.replace(/\D/g, '').length < 7 || name.length > 120 || phone.length > 40) {
       return NextResponse.json(
         { error: 'Missing required fields' },
         { status: 400 }
@@ -39,6 +39,11 @@ export async function POST(request: NextRequest) {
     const clinicEmail = process.env.RESEND_CLINIC_EMAIL || 'info@promotionphysiotherapy.ca'
     const toEmails = [clinicEmail]
 
+    // Which form sent it, so reception can see where enquiries come from. Fixed labels only.
+    const SOURCES: Record<string, string> = { 'booking-prompt': 'Book with us card', 'request-page': 'Request an appointment page', about: 'About page' }
+    const sourceLabel = typeof source === 'string' && SOURCES[source] ? SOURCES[source] : 'Website form'
+    const pagePath = typeof page === 'string' && /^\/[\w\-/]{0,120}$/.test(page) ? page : ''
+
     // Create email content
     const emailSubject = `New Appointment Request from ${name}`
     const emailBody = `
@@ -52,7 +57,8 @@ Preferred Day/Time: ${preferredTime || 'Not specified'}
 Message: ${message || 'No message provided'}
 
 ---
-This email was sent from the Pro-Motion Physiotherapy website contact form.
+Sent from: ${sourceLabel}${pagePath ? ` on ${pagePath}` : ''}
+This email was sent from the Pro-Motion Physiotherapy website.
     `.trim()
 
     // Send email using Resend

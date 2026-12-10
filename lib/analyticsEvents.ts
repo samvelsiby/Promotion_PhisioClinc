@@ -31,28 +31,78 @@ export function consentState(granted: boolean) {
   } as const
 }
 
+const LOCATION_PATTERN = /^[a-z0-9-]{1,40}$/
+
 // Only event names and a fixed placement label are sent. Never pass form values or patient details.
-export function clinicLinkEvent(href: string): { event: ClinicEvent; location?: string } | null {
-  if (href.startsWith('tel:')) return { event: 'phone_click' }
+// A link can name its placement with data-track-location="..." (used where the
+// href cannot carry it, such as tel: links).
+export function clinicLinkEvent(href: string, placement?: string): { event: ClinicEvent; location?: string } | null {
+  const tagged = placement && LOCATION_PATTERN.test(placement) ? placement : undefined
+  if (href.startsWith('tel:')) return { event: 'phone_click', location: tagged }
   try {
     const url = new URL(href, window.location.origin)
     if (url.origin === window.location.origin && url.pathname === '/book') {
       const src = url.searchParams.get('src') || undefined
-      return { event: 'booking_click', location: src && /^[a-z0-9-]{1,40}$/.test(src) ? src : undefined }
+      return { event: 'booking_click', location: src && LOCATION_PATTERN.test(src) ? src : tagged }
     }
-    if (url.protocol === 'https:' && url.hostname === 'pmphysio.juvonno.com' && url.pathname === '/portal/publicbook.php') return { event: 'booking_click' }
+    if (url.protocol === 'https:' && url.hostname === 'pmphysio.juvonno.com' && url.pathname === '/portal/publicbook.php') return { event: 'booking_click', location: tagged }
   } catch { /* Not a link we measure. */ }
   return null
 }
 
+function canSend(name: string, params: Record<string, string>) {
+  if (typeof window === 'undefined') return false
+  if (!isProductionAnalyticsHost(window.location.hostname)) {
+    // Local and preview builds never send; log in development so events can be checked.
+    if (process.env.NODE_ENV !== 'production') console.debug('[analytics]', name, params)
+    return false
+  }
+  return typeof window.gtag === 'function'
+}
+
 export function recordClinicEvent(event: ClinicEvent, location?: string) {
-  if (typeof window === 'undefined' || !isProductionAnalyticsHost(window.location.hostname) || typeof window.gtag !== 'function') return
+  if (!canSend(event, location ? { link_location: location } : {})) return
   try {
-    window.gtag('event', event, {
+    window.gtag!('event', event, {
       method: event === 'generate_lead' ? 'website_form' : 'website_link',
       ...(location ? { link_location: location } : {}),
     })
     const adsConversion = ADS_CONVERSIONS[event]
-    if (adsConversion) window.gtag('event', 'conversion', { send_to: adsConversion })
+    if (adsConversion) window.gtag!('event', 'conversion', { send_to: adsConversion })
   } catch { /* Measurement must never prevent an enquiry or navigation. */ }
+}
+
+// Booking prompt (the "Book with us" card shown on every page). Each event goes
+// through the same Google tag and Consent Mode as everything else: cookieless,
+// anonymous pings until the visitor accepts optional cookies. Parameters are fixed
+// labels chosen in code, never anything the visitor typed.
+//   booking_prompt_view        card appeared        prompt_trigger: delay | scroll | return
+//   booking_prompt_expand      form opened by a tap
+//   booking_prompt_form_start  first value typed or autofilled
+//   booking_prompt_close       card dismissed       close_method: button | escape
+//   booking_prompt_minimise    shrunk back to the slim bar
+//   booking_prompt_reviews_click   Google rating link opened
+//   booking_prompt_privacy_click   "Privacy & cookies" link opened
+//   booking_prompt_cookie_settings "Cookie settings" opened
+//   booking_prompt_send_error  the request could not be sent (server or network)
+// The request itself is counted as generate_lead, the online-booking link as
+// booking_click and the phone button as phone_click, each with link_location
+// "booking-prompt".
+export type PromptEvent =
+  | 'booking_prompt_view'
+  | 'booking_prompt_expand'
+  | 'booking_prompt_form_start'
+  | 'booking_prompt_close'
+  | 'booking_prompt_minimise'
+  | 'booking_prompt_reviews_click'
+  | 'booking_prompt_privacy_click'
+  | 'booking_prompt_cookie_settings'
+  | 'booking_prompt_send_error'
+
+export function recordPromptEvent(event: PromptEvent, params: { prompt_trigger?: 'delay' | 'scroll' | 'return'; close_method?: 'button' | 'escape' } = {}) {
+  const clean = Object.fromEntries(Object.entries(params).filter(([, value]) => value)) as Record<string, string>
+  if (!canSend(event, clean)) return
+  try {
+    window.gtag!('event', event, clean)
+  } catch { /* Measurement must never block the page. */ }
 }
