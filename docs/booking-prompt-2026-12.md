@@ -5,7 +5,7 @@ Added 2026-12-09 on branch `booking-prompt`. Code: `components/BookingPrompt.tsx
 ## What visitors see
 
 - On every page except `/request-appointment`, `/book-online`, `/book`, `/privacy`, `/careers` and `/studio`.
-- It appears after 9 seconds or once the visitor has scrolled 30% of the page, whichever comes first. It never appears while the cookie banner is open.
+- It appears 2.5 seconds after landing, or sooner if the visitor scrolls 30% of the page (cut from 9 seconds on 2026-12-09 at the owner's request). On a first visit it waits for the cookie choice, then appears right after it. Later pages in the same visit show the slim bar after 1.5 seconds.
 - It opens with the form showing on every screen size (changed 2026-12-09 at the owner's request; it previously started as a slim bar on phones). Larger screens get a card in the bottom-left corner. Phones get a bottom sheet kept to about half the screen (49% on a 375×812 phone), with name and phone side by side and no auto-focus, so the keyboard does not pop up unasked.
 - **Minimise (⌄)** shrinks it to a slim pill beside the chat button. Later pages in the same visit show only that pill.
 - The form has two fields: name (`autocomplete="name"`) and phone (`autocomplete="tel"`, phone keypad), so browsers and phones can fill both in one tap. It also links to online booking and the phone number.
