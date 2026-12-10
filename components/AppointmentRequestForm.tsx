@@ -138,7 +138,7 @@ export default function AppointmentRequestForm({ source = 'request-page', varian
         </div>
       )}
 
-      <div className={compact ? 'grid gap-3' : 'grid gap-5 sm:grid-cols-2'}>
+      <div className={compact ? 'grid grid-cols-2 gap-3' : 'grid gap-5 sm:grid-cols-2'}>
         <div>
           <label htmlFor={`${id}-name`} className={labelClass}>Full name</label>
           <input id={`${id}-name`} type="text" name="name" required autoComplete="name" className={inputClass} />

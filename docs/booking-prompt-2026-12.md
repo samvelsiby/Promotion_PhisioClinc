@@ -6,10 +6,10 @@ Added 2026-12-09 on branch `booking-prompt`. Code: `components/BookingPrompt.tsx
 
 - On every page except `/request-appointment`, `/book-online`, `/book`, `/privacy`, `/careers` and `/studio`.
 - It appears after 9 seconds or once the visitor has scrolled 30% of the page, whichever comes first. It never appears while the cookie banner is open.
-- **Large screens** (1024×760 and up): a card in the bottom-left corner with the form already open.
-- **Phones and small windows**: a slim pill beside the chat button showing the photos, "Book with us" and the Google rating. Tapping it opens the form as a bottom sheet.
+- It opens with the form showing on every screen size (changed 2026-12-09 at the owner's request; it previously started as a slim bar on phones). Larger screens get a card in the bottom-left corner. Phones get a bottom sheet kept to about half the screen (49% on a 375×812 phone), with name and phone side by side and no auto-focus, so the keyboard does not pop up unasked.
+- **Minimise (⌄)** shrinks it to a slim pill beside the chat button. Later pages in the same visit show only that pill.
 - The form has two fields: name (`autocomplete="name"`) and phone (`autocomplete="tel"`, phone keypad), so browsers and phones can fill both in one tap. It also links to online booking and the phone number.
-- **Close (✕ or Esc)**: the card stays hidden for 7 days. After a request is sent it stays hidden for 30 days. **Minimise (⌄)** shrinks it back to the pill.
+- **Close (✕ or Esc)**: the card stays hidden for 7 days. After a request is sent it stays hidden for 30 days.
 - Requests go through the existing `/api/contact` (Resend email to the clinic). The email now ends with "Sent from: Book with us card on /page-path" so reception can see where each request came from.
 
 ## Compliance

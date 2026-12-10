@@ -16,8 +16,10 @@ import { COMPANY_CONTACT, GOOGLE_RATING, bookingHref } from '@/lib/constants'
 // Built to stay out of the way (and clear of Google's intrusive-interstitial rules):
 // it never covers the page on arrival, waits until the visitor has read a little
 // (DELAY_MS or SCROLL_SHARE of the page), and never appears while the cookie banner
-// is open. Phones and small windows get a slim bar that opens on tap; large screens
-// get a corner card with the two-field form already showing.
+// is open. It opens with the two-field form showing: a corner card on larger
+// screens, a short bottom sheet on phones (kept to under half the screen, with no
+// auto-focus so the keyboard never pops up unasked). Minimise shrinks it to a slim
+// bar, and later pages in the same visit show only that bar.
 //
 // College of Physiotherapists of Manitoba advertising rules apply to this copy:
 // no offers, no superlatives, and the rating must match Google (GOOGLE_RATING).
@@ -85,9 +87,9 @@ export default function BookingPrompt() {
   // Show it once it is due and the cookie banner is out of the way.
   useEffect(() => {
     if (!pendingTrigger || visible || bannerVisible || excluded || dismissed) return
-    // Open the form straight away only where it leaves most of the page visible.
-    const roomy = window.matchMedia('(min-width: 1024px) and (min-height: 760px)').matches
-    setExpanded(roomy && pendingTrigger !== 'return')
+    // Opens with the form showing. A visitor who already saw it this visit gets the
+    // slim bar instead, so it does not pop open again on every page.
+    setExpanded(pendingTrigger !== 'return')
     setVisible(true)
     try { sessionStorage.setItem(SESSION_KEY, '1') } catch { /* ignore */ }
     recordPromptEvent('booking_prompt_view', { prompt_trigger: pendingTrigger })
@@ -169,7 +171,7 @@ export default function BookingPrompt() {
             </button>
           </div>
         ) : (
-          <div className="p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+          <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-5 sm:pb-5">
             <div className="flex items-start gap-3">
               {portraits}
               <div className="min-w-0 flex-1">
@@ -185,12 +187,13 @@ export default function BookingPrompt() {
             </div>
 
             {!sent && (
-              <p className="mt-3 text-sm leading-relaxed text-gray-600">
-                See Ben or Lijo, our registered physiotherapists. Leave your name and number and reception will call you back to find a time.
+              <p className="mt-2 text-sm leading-snug text-gray-600 sm:mt-3 sm:leading-relaxed">
+                <span className="sm:hidden">See Ben or Lijo, our physiotherapists. Leave your number and we will call you back.</span>
+                <span className="hidden sm:inline">See Ben or Lijo, our registered physiotherapists. Leave your name and number and reception will call you back to find a time.</span>
               </p>
             )}
 
-            <div className="mt-4">
+            <div className="mt-3 sm:mt-4">
               <AppointmentRequestForm
                 variant="compact"
                 source="booking-prompt"
@@ -200,7 +203,7 @@ export default function BookingPrompt() {
               />
             </div>
 
-            <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
+            <div className="mt-2.5 grid grid-cols-2 gap-2 text-sm sm:mt-3">
               <a href={bookingHref('booking-prompt')} target="_blank" rel="noopener noreferrer" className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-gray-300 font-semibold text-gray-900 hover:border-[#c8101e]">
                 <CalendarDays className="h-4 w-4 text-[#c8101e]" aria-hidden="true" /> Book online
               </a>
@@ -209,7 +212,7 @@ export default function BookingPrompt() {
               </a>
             </div>
 
-            <p className="mt-4 flex items-start gap-2 border-t border-gray-100 pt-3 text-[11px] leading-relaxed text-gray-500">
+            <p className="mt-3 flex items-start gap-2 border-t border-gray-100 pt-2.5 text-[11px] leading-snug text-gray-500 sm:mt-4 sm:pt-3 sm:leading-relaxed">
               <Lock className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
               <span>
                 Your details go only to our reception team, to arrange your visit. Please leave out medical details. Optional cookies stay off unless you accept them.{' '}
