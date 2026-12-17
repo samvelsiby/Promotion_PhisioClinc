@@ -9,7 +9,7 @@ import GoogleAnalytics from './GoogleAnalytics'
 
 const STORAGE_KEY = 'promotion-cookie-consent-v1'
 const MAX_AGE = 180 * 24 * 60 * 60 * 1000
-const ConsentContext = createContext({ openSettings: () => {}, bannerVisible: false })
+const ConsentContext = createContext<{ openSettings: () => void; bannerVisible: boolean; optionalAllowed: boolean }>({ openSettings: () => {}, bannerVisible: false, optionalAllowed: false })
 export const useCookieConsent = () => useContext(ConsentContext)
 
 function readChoice(): boolean | null {
@@ -69,7 +69,7 @@ export default function CookieConsent({ children }: { children: React.ReactNode 
     if (choice === true && !analytics) window.location.reload()
   }
 
-  return <ConsentContext.Provider value={{ bannerVisible, openSettings: () => { trigger.current = document.activeElement as HTMLElement; setEditing(true) } }}>
+  return <ConsentContext.Provider value={{ bannerVisible, optionalAllowed: choice === true, openSettings: () => { trigger.current = document.activeElement as HTMLElement; setEditing(true) } }}>
     {children}
     {/* GA4 loads in cookieless Consent Mode until accepted; it only ever runs on the production host. */}
     {ready && !inStudio && <GoogleAnalytics measurementId={measurementId} consent={choice === true} />}
