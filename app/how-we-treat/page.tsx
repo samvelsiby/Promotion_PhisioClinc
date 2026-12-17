@@ -662,7 +662,7 @@ export default function PhysiotherapyHoneycomb() {
                 <p style={{ marginTop: '8px', fontSize: '13px' }}>
                   Also found {filteredBentoItems.length} treatment condition{filteredBentoItems.length !== 1 ? 's' : ''} matching your search.{' '}
                   <a 
-                    href="/what-we-treat/all" 
+                    href="/what-we-treat" 
                     style={{ 
                       color: '#EC1C24', 
                       textDecoration: 'underline',

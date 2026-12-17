@@ -48,7 +48,7 @@ export function generateMetadata({ params }: ServicePageProps) {
   const service = getServiceBySlug(params.slug)
   if (!service) notFound()
   const guide = serviceGuides[params.slug]
-  return pageMetadata(guide?.seoTitle ?? getServiceSeoTitle(service.title), guide?.seoDescription ?? getServiceSeoDescription(params.slug, service.description), `/services/${params.slug}`, service.imageSrc)
+  return pageMetadata(guide?.seoTitle ?? getServiceSeoTitle(service.title, params.slug), guide?.seoDescription ?? getServiceSeoDescription(params.slug, service.description), `/services/${params.slug}`, service.imageSrc)
 }
 
 export const revalidate = 60

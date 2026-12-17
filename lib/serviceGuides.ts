@@ -30,7 +30,7 @@ export interface ServiceGuide {
 
 export const serviceGuides: Record<string, ServiceGuide> = {
   'arthritis-pain-relief': {
-    seoTitle: 'Arthritis Physiotherapy in St. Vital, Winnipeg | Pro-Motion',
+    seoTitle: 'Joint & Arthritis Physiotherapy in Winnipeg | Pro-Motion',
     seoDescription:
       'Arthritis physiotherapy in St. Vital, Winnipeg. Discuss joint pain, stiffness, exercise and daily activity goals at Pro-Motion. Book an assessment.',
     h1: 'Arthritis Physiotherapy in Winnipeg',

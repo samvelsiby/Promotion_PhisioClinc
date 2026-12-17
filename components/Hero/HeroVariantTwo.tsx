@@ -15,10 +15,11 @@ export default function HeroVariantTwo() {
 
         <div id="home-hero" className={styles.inner}>
           <div className={styles.content}>
-            <h1 id="hero-heading" className={styles.heading}>
-              <span className={styles.location}>Physiotherapy in St. Vital, Winnipeg</span>
-              <span className={styles.headline}>Driven by care.<br /><span className={styles.motionLine}>Powered by motion.</span></span>
-            </h1>
+            {/* Only the location phrase is the page heading; the tagline is display text. */}
+            <div className={styles.heading}>
+              <h1 id="hero-heading" className={styles.location}>Physiotherapy in St. Vital, Winnipeg</h1>
+              <p className={styles.headline}>Driven by care.<br /><span className={styles.motionLine}>Powered by motion.</span></p>
+            </div>
             <p className={styles.intro}>Hands-on care for pain and injury.<br />A recovery plan built around you.</p>
 
             <a

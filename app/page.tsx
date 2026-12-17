@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     absolute: "Physiotherapy in St. Vital, Winnipeg | Pro-Motion Physiotherapy",
   },
   description:
-    "Physiotherapy in Meadowood, St. Vital, Winnipeg. Visit Pro-Motion on St. Anne’s Road for an assessment. Direct billing available. Book online.",
+    "Physiotherapy clinic in St. Vital, Winnipeg, on St. Anne’s Road. Registered physiotherapists, direct billing to Manitoba Blue Cross, Canada Life and other plans. Book online.",
   openGraph: {
     title:
       "Physiotherapy in St. Vital, Winnipeg | Pro-Motion",

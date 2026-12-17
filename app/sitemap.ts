@@ -10,9 +10,9 @@ import pageDates from '@/lib/pageDates.json'
 export const revalidate = 60
 
 // Only final https://www addresses that answer 200 belong here. Left out on purpose:
-// redirecting addresses (/services, /what-we-treat/<condition>), anything robots.txt
+// redirecting addresses (/services, /what-we-treat/all, /what-we-treat/<condition>), anything robots.txt
 // blocks (/book, /book-online, /studio, /api) and browser files such as /manifest.json.
-const STATIC_PATHS = ['/', '/about', '/how-we-treat', '/what-we-treat', '/what-we-treat/all', '/first-visit', '/request-appointment', '/team', '/insurance', '/privacy', '/blogs']
+const STATIC_PATHS = ['/', '/about', '/how-we-treat', '/what-we-treat', '/first-visit', '/request-appointment', '/team', '/insurance', '/privacy', '/blogs']
 
 // Real edit dates from git history; see scripts/update-page-dates.cjs.
 const dates: Record<string, string | undefined> = pageDates
