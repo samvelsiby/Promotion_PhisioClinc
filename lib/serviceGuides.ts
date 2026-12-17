@@ -204,7 +204,14 @@ export const serviceGuides: Record<string, ServiceGuide> = {
  */
 export const relatedCareLinks: Record<string, { href: string; label: string }[]> = {
   'hip-knee-pain-relief': [{ href: '/services/arthritis-pain-relief', label: 'arthritis physiotherapy' }],
-  'chronic-pain-relief': [{ href: '/services/arthritis-pain-relief', label: 'arthritis physiotherapy' }],
+  'chronic-pain-relief': [
+    { href: '/services/arthritis-pain-relief', label: 'arthritis physiotherapy' },
+    { href: '/blogs/how-exercise-based-therapy-supports-chronic-pain', label: 'how exercise-based therapy supports chronic pain' },
+  ],
+  'fall-prevention': [
+    { href: '/services/home-accessibility-assessments', label: 'home accessibility assessments' },
+    { href: '/services/mobility-adaptive-equipment', label: 'mobility and adaptive equipment' },
+  ],
   'pre-post-surgical-conditions': [{ href: '/services/arthritis-pain-relief', label: 'arthritis physiotherapy' }],
   'pressure-management': [{ href: '/services/wheelchair-seating-positioning', label: 'wheelchair seating and positioning assessments' }],
   'mobility-adaptive-equipment': [{ href: '/services/wheelchair-seating-positioning', label: 'wheelchair seating and positioning assessments' }],
