@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import CookieConsent from '@/components/CookieConsent'
 import BookingPrompt from '@/components/BookingPrompt'
+import VisitSource from '@/components/VisitSource'
 import ConversionTracker from '@/components/ConversionTracker'
 import Script from 'next/script'
 import { Great_Vibes, Outfit } from 'next/font/google'
@@ -118,6 +119,7 @@ export default function RootLayout({
             {children}
             <Footer />
           </div>
+          <VisitSource />
           <BookingPrompt />
         </CookieConsent>
       </body>

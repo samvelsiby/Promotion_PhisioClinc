@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { ArrowRight, CheckCircle2, Lock } from 'lucide-react'
 import { recordClinicEvent } from '@/lib/analyticsEvents'
 import { COMPANY_CONTACT, bookingHref } from '@/lib/constants'
+import { readVisitSource } from '@/lib/visitSource'
 
 // Appointment request form, shared by /request-appointment, /about and the
 // site-wide booking prompt (variant="compact": name and phone only).
@@ -78,6 +79,7 @@ export default function AppointmentRequestForm({ source = 'request-page', varian
           company: text('company'),
           source,
           page: window.location.pathname,
+          arrivedFrom: readVisitSource(),
         }),
       })
       if (!response.ok) throw new Error('Failed to submit form')

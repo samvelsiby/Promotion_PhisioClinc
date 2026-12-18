@@ -6,7 +6,7 @@ const resend = new Resend(process.env.RESEND_API_KEY)
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { name, phone, email, preferredTime, message, visitType, company, source, page } = body
+    const { name, phone, email, preferredTime, message, visitType, company, source, page, arrivedFrom } = body
 
     // Honeypot: real visitors never see this field. Accept quietly so bots learn nothing.
     if (typeof company === 'string' && company.trim()) {
@@ -43,9 +43,12 @@ export async function POST(request: NextRequest) {
     const SOURCES: Record<string, string> = { 'booking-prompt': 'Book with us card', 'request-page': 'Request an appointment page', about: 'About page' }
     const sourceLabel = typeof source === 'string' && SOURCES[source] ? SOURCES[source] : 'Website form'
     const pagePath = typeof page === 'string' && /^\/[\w\-/]{0,120}$/.test(page) ? page : ''
+    // How the visitor reached the site (lib/visitSource.ts): a short label, no click IDs.
+    const arrival = typeof arrivedFrom === 'string' && /^[\w\s|.\-+()/·,]{1,140}$/.test(arrivedFrom) ? arrivedFrom : 'Unknown'
+    const fromAd = /^(Google|Meta|Microsoft) Ads/.test(arrival)
 
     // Create email content
-    const emailSubject = `New Appointment Request from ${name}`
+    const emailSubject = `${fromAd ? '[Ad] ' : ''}New Appointment Request from ${name}`
     const emailBody = `
 New Appointment Request
 
@@ -58,6 +61,7 @@ Message: ${message || 'No message provided'}
 
 ---
 Sent from: ${sourceLabel}${pagePath ? ` on ${pagePath}` : ''}
+Arrived from: ${arrival}
 This email was sent from the Pro-Motion Physiotherapy website.
     `.trim()
 
