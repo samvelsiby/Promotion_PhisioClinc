@@ -16,8 +16,6 @@ export default function FAQ() {
     setOpenIndex((current) => (current === index ? null : index))
   }
 
-  const displayedFaqs = showAll ? faqs : faqs.slice(0, 4)
-
   return (
     <section id="faq" className="scroll-mt-28 w-full relative py-16 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
@@ -33,11 +31,11 @@ export default function FAQ() {
         </RevealOnScroll>
 
         <div className="space-y-4">
-          {displayedFaqs.map((item, index) => {
+          {faqs.map((item, index) => {
             const isOpen = openIndex === index
 
             return (
-              <RevealOnScroll key={item.question} delay={120 + index * 120}>
+              <div key={item.question} hidden={!showAll && index > 3}><RevealOnScroll delay={Math.min(120 + index * 120, 600)}>
                 <div
                   className={cn(
                     'home-card overflow-hidden border border-gray-200 bg-white transition-all duration-300 ease-out shadow-sm',
@@ -83,7 +81,7 @@ export default function FAQ() {
                     </div>
                   </div>
                 </div>
-              </RevealOnScroll>
+              </RevealOnScroll></div>
             )
           })}
         </div>
