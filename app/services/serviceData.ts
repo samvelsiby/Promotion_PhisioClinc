@@ -386,10 +386,7 @@ function getCustomContent(title: string, description: string): Partial<ServiceDe
       ],
       benefits: [
         'An individualized plan for return to sport',
-        'Reduced risk of re-injury',
-        'Exercises matched to your sport and current abilities',
-        'Better movement patterns',
-        'Enhanced athletic longevity'
+        'Exercises matched to your sport and current abilities'
       ],
       whenToSeekHelp: [
         'Sports injury preventing participation',
@@ -455,9 +452,7 @@ function getCustomContent(title: string, description: string): Partial<ServiceDe
         'Return to activity planning'
       ],
       benefits: [
-        'Comprehensive injury recovery',
-        'Proper MPI claim documentation',
-        'Reduced pain and improved function',
+        'MPI claim documentation',
         'Support with a gradual return to daily activities',
         'Better understanding of recovery process'
       ],
@@ -470,7 +465,7 @@ function getCustomContent(title: string, description: string): Partial<ServiceDe
       ]
     },
     'Pre & Post-Surgical Rehabilitation': {
-      overview: 'Surgical outcomes are significantly improved with proper pre and post-operative rehabilitation. We help you prepare for surgery and recover safely with customized programs.',
+      overview: 'Physiotherapy before and after surgery, planned around your surgeon’s instructions, your assessment and your goals.',
       whatWeTreat: [
         'Pre-surgical conditioning',
         'Post-surgical rehabilitation',
@@ -488,11 +483,9 @@ function getCustomContent(title: string, description: string): Partial<ServiceDe
         'Education on recovery process'
       ],
       benefits: [
-        'Optimized surgical outcomes',
-        'Faster recovery times',
-        'Reduced post-surgical complications',
-        'Better function and mobility',
-        'Smoother return to activities'
+        'Goals agreed with you after your assessment',
+        'Exercises matched to your stage of healing',
+        'A plan for walking, stairs and daily tasks'
       ],
       whenToSeekHelp: [
         'Planning for upcoming surgery',

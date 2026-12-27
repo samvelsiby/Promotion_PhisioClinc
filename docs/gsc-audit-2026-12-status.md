@@ -34,7 +34,7 @@ Type-check passes. A full `next build` and a browser check were **not** run (the
 - **"Best physiotherapist Winnipeg" page.** Superlatives breach the CPM rules. Answer those searches with
   a factual "How to choose a physiotherapist in Winnipeg" checklist (the existing `choosing-physiotherapy-st-vital`
   post can grow into it). Don't use "best" anywhere.
-- **Asking patients for reviews.** CPM treats soliciting reviews as a breach. Replying to reviews is fine.
+- **Asking patients for reviews.** The June 2024 CPM direction prohibited soliciting reviews; the June 12, 2025 version no longer mentions it. Get the College's current answer before asking patients. Replying to reviews is fine.
 - **Dry needling page.** Only if a physiotherapist at the clinic is on the CPM Dry Needling roster.
 - **"Same-week / same-day appointments".** Only if the clinic confirms it. Not written into any copy.
 - **"Direct billing to MPI/WCB".** The site doesn't list MPI or WCB as direct-billed, so no meta claims it.
