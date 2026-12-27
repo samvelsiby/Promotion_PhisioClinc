@@ -1,6 +1,9 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { Marquee } from '@/components/ui/marquee'
+import JsonLd from '@/components/JsonLd'
+import { getFaqPageSchema } from '@/lib/schema'
+import { CLINIC_CONFIRMED } from '@/lib/constants'
 
 interface Provider {
   name: string
@@ -23,9 +26,24 @@ const providers: Provider[] = [
   { name: 'Interim Federal Health Program' },
 ]
 
+const mpiAnswer = CLINIC_CONFIRMED.MPI_DIRECT_BILLING
+  ? 'Yes, for physiotherapy that Manitoba Public Insurance covers. MPI decides what your claim covers.'
+  : 'We see patients with MPI injury claims. Call (204) 560-2999 before your visit to confirm how it will be billed. MPI decides what your claim covers.'
+const wcbAnswer = CLINIC_CONFIRMED.WCB_DIRECT_BILLING
+  ? 'Yes, for physiotherapy that WCB Manitoba covers. WCB decides what your claim covers.'
+  : 'We see patients with WCB Manitoba claims. Call (204) 560-2999 before your visit to confirm how it will be billed. WCB decides what your claim covers.'
+
+const insuranceFaqs = [
+  { question: 'Which insurance plans does Pro-Motion Physiotherapy bill directly?', answer: `Pro-Motion Physiotherapy can direct bill ${providers.map((p) => p.name).join(', ')}. Direct billing does not guarantee full payment; your plan decides what it covers.` },
+  { question: 'Do you bill MPI directly after a car accident?', answer: mpiAnswer, href: '/services/motor-vehicle-accident-recovery', label: 'MPI physiotherapy' },
+  { question: 'Do you bill WCB directly for a work injury?', answer: wcbAnswer, href: '/services/work-injuries', label: 'WCB physiotherapy' },
+  { question: 'Do I need a referral?', answer: 'You do not need a referral to book. Some benefits plans ask for one before they reimburse, so check with your insurer.' },
+]
+
 export default function InsurancePage() {
   return (
     <main className="min-h-screen bg-white py-16 sm:py-20 lg:py-24">
+      <JsonLd data={getFaqPageSchema(insuranceFaqs, '/insurance')} />
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         {/* Heading */}
         <header className="mb-10 sm:mb-12">
@@ -47,6 +65,15 @@ export default function InsurancePage() {
           <p>Bring your benefit information and, for MPI or WCB, your claim number if available. <Link href="/first-visit">Prepare for your first visit</Link> or read our <Link href="/blogs/direct-billing-physiotherapy-winnipeg">direct billing guide</Link>.</p>
           <h2>Public funding and post-operative rehabilitation</h2>
           <p>Routine private-clinic visits are generally paid privately or through benefits. Manitoba publishes an <a href="https://www.gov.mb.ca/health/dsrecovery/docs/post-op-surgery-faq.pdf" target="_blank" rel="noopener noreferrer">eligible elective hip and knee replacement physiotherapy program</a>. Confirm current eligibility and clinic participation before arranging care.</p>
+        </section>
+        <section id="faq" className="mb-10">
+          <h2 className="mb-4 text-2xl font-bold text-gray-900">Billing questions</h2>
+          <div className="space-y-6">
+            {insuranceFaqs.map((faq) => <div key={faq.question}>
+              <h3 className="text-lg font-semibold text-gray-900">{faq.question}</h3>
+              <p className="mt-2 leading-relaxed text-gray-700">{faq.answer}{faq.href && <> <Link className="underline" href={faq.href}>More about {faq.label}</Link>.</>}</p>
+            </div>)}
+          </div>
         </section>
         {/* Providers list */}
         <section className="rounded-3xl bg-gray-50/80 p-6 shadow-sm sm:p-8 lg:p-9">

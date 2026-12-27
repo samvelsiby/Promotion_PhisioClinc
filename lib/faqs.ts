@@ -1,9 +1,24 @@
+import { CLINIC_CONFIRMED } from '@/lib/constants'
+
 export interface FAQItem {
   question: string
   answer: string
 }
 
+const mpi = CLINIC_CONFIRMED.MPI_DIRECT_BILLING
+const wcb = CLINIC_CONFIRMED.WCB_DIRECT_BILLING
+
 export const faqs: FAQItem[] = [
+  {
+    question: 'Where is Pro-Motion Physiotherapy, and who works there?',
+    answer:
+      'Pro-Motion Physiotherapy is a clinic at Unit 4 - 567 St. Anne’s Rd in Meadowood, St. Vital, in south Winnipeg. It is owned by two Registered Physiotherapists, Ben Bastin Jose and Lijo Paul. The clinic is open seven days a week, with evening hours Monday to Friday, and has free parking. You can book without a referral, online or at (204) 560-2999.',
+  },
+  {
+    question: 'Do you see patients with MPI or WCB claims?',
+    answer:
+      `Yes. Pro-Motion Physiotherapy sees people injured in car accidents and at work. ${mpi && wcb ? 'We bill MPI and WCB Manitoba directly for care they cover.' : mpi ? 'We bill MPI directly for care it covers. Ask reception how a WCB visit is billed.' : wcb ? 'We bill WCB Manitoba directly for care it covers. Ask reception how an MPI visit is billed.' : 'Call reception before your visit to confirm how it will be billed.'} Bring your claim number and the date of injury.`,
+  },
   {
     question: 'Do I need a referral to see a physiotherapist?',
     answer:

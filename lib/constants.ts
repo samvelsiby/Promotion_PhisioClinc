@@ -47,9 +47,21 @@ export const NAP_LINE = `${COMPANY_CONTACT.ADDRESS.street}, ${COMPANY_CONTACT.AD
  */
 export const GOOGLE_RATING = {
   value: '5.0',
-  count: 107,
-  checked: '2026-11-25',
+  count: 112,
+  checked: '2026-12-27',
 } as const
+
+/**
+ * Billing facts the clinic must confirm before the site states them.
+ * false = the pages ask patients to call reception instead. Change to true only
+ * after Ben or Lijo confirms, and the billing answers update everywhere.
+ */
+export const CLINIC_CONFIRMED: Record<'MPI_DIRECT_BILLING' | 'WCB_DIRECT_BILLING' | 'HIP_KNEE_PROGRAM', boolean> = {
+  MPI_DIRECT_BILLING: false,
+  WCB_DIRECT_BILLING: false,
+  /** Takes part in Manitoba's funded physiotherapy after hip or knee replacement. */
+  HIP_KNEE_PROGRAM: false,
+}
 
 export const GOOGLE_PLACE_ID = 'ChIJb8qUxhl36lIRBWPxW_iROsw'
 export const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${COMPANY_CONTACT.NAME}, ${NAP_LINE}`)}&query_place_id=${GOOGLE_PLACE_ID}`

@@ -42,53 +42,5 @@ export const servicePatientInfo: Record<string, { sections: { heading: string; t
       "label": "Sciatica information — NHS",
       "url": "https://www.nhs.uk/conditions/sciatica/"
     }
-  },
-  "motor-vehicle-accident-recovery": {
-    "sections": [
-      {
-        "heading": "Before your first appointment after a collision",
-        "text": "Tell reception that your appointment relates to a motor vehicle collision. Have your injury date and MPI injury claim details available if you already have them. Bring relevant medical recommendations and describe changes in everyday activities since the collision. If you have not opened an injury claim, consult MPI’s injury claim information; booking with the clinic does not itself open a claim."
-      },
-      {
-        "heading": "Assessment and follow-up care",
-        "text": "Your assessment is an opportunity to discuss symptoms, movement difficulties and goals such as returning to work or usual activities. The physiotherapist can explain the findings, proposed care and any need for additional medical assessment. Follow-up appointments allow the plan to be reviewed as your function changes. Ask how progress will be assessed and what to do between visits; neither a recovery date nor a fixed visit count can be promised before assessment."
-      },
-      {
-        "heading": "MPI approval and payment questions",
-        "text": "MPI determines eligibility and coverage under its claims process. Before treatment, ask reception whether your coverage has been confirmed and whether any authorization or payment is still required. Tell the clinic if you are seeing another provider for the same injury. Keep relevant claim correspondence and receipts. Do not assume every service or every future appointment is covered simply because you have a claim number."
-      },
-      {
-        "heading": "Returning to the activities that matter",
-        "text": "Bring a short description of the tasks you are struggling with, including work duties where relevant. Discuss practical goals and how the plan will be reviewed. If your situation or medical advice changes, let your treating clinician know. The clinic can discuss rehabilitation with you; claim decisions and benefit entitlements remain with MPI."
-      }
-    ],
-    "source": {
-      "label": "Opening an injury claim — MPI",
-      "url": "https://www.mpi.mb.ca/opening-an-injury-claim/"
-    }
-  },
-  "work-injuries": {
-    "sections": [
-      {
-        "heading": "Arranging physiotherapy for a workplace injury",
-        "text": "Tell reception that the injury happened at work and provide your injury date and WCB claim details if available. Follow the WCB reporting process and notify your employer as appropriate; a clinic booking does not replace reporting an injury. Ask what information reception needs before your assessment and whether coverage or authorization has been confirmed."
-      },
-      {
-        "heading": "Make your work demands part of the conversation",
-        "text": "Bring a description of your usual tasks, such as lifting, prolonged sitting, standing or repetitive movements. Explain which activities are difficult and whether modified duties have been discussed. This gives your physiotherapist useful context for assessing movement and planning rehabilitation. Relevant medical recommendations and existing work restrictions are also useful to bring."
-      },
-      {
-        "heading": "How your rehabilitation plan is reviewed",
-        "text": "Ask your physiotherapist what the assessment means for your daily activities, what the goals of treatment are and when progress will be reviewed. A plan may include exercises, education and other appropriate care, with adjustments based on your response. Return-to-work arrangements should be coordinated with the relevant people involved in your claim; a website cannot determine your fitness for a particular job or guarantee a return date."
-      },
-      {
-        "heading": "WCB coverage and appointment costs",
-        "text": "WCB decides claim eligibility and coverage. Ask reception whether your appointment can be billed to WCB and what happens if approval is pending or a service is not covered. Do not assume that a claim number means unlimited visits are authorized. Confirm arrangements for follow-up care before attending, and contact your WCB representative for questions about claim decisions."
-      }
-    ],
-    "source": {
-      "label": "Healthcare providers — WCB Manitoba",
-      "url": "https://www.wcb.mb.ca/healthcare-providers/"
-    }
   }
 }
