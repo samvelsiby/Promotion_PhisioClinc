@@ -9,7 +9,7 @@ const fs = require('fs')
 const path = require('path')
 
 const root = path.join(__dirname, '..')
-const SERVICE_FILES = ['app/services/[slug]/page.tsx', 'app/services/serviceData.ts', 'components/BentoGrid/bentoItems.ts', 'lib/servicePatientInfo.ts', 'lib/serviceSeo.ts', 'lib/serviceGuides.ts']
+const SERVICE_FILES = ['app/services/[slug]/page.tsx', 'app/services/serviceData.ts', 'components/BentoGrid/bentoItems.ts', 'lib/servicePatientInfo.ts', 'lib/serviceSeo.ts', 'lib/serviceGuides.ts', 'lib/claimAndRehabGuides.ts', 'lib/painGuides.ts']
 const ROUTES = {
   '/': ['app/page.tsx', 'components/Hero', 'components/Highlights', 'components/FAQ', 'components/Motto', 'components/BentoGrid', 'components/Testimonials', 'lib/faqs.ts'],
   '/about': ['app/about'],
@@ -17,6 +17,7 @@ const ROUTES = {
   '/what-we-treat': ['app/what-we-treat/page.tsx', 'app/what-we-treat/layout.tsx', 'components/BentoGrid'],
   '/what-we-treat/all': ['app/what-we-treat/all', 'components/BentoGrid'],
   '/first-visit': ['app/first-visit'],
+  '/physiotherapy-st-vital-winnipeg': ['app/physiotherapy-st-vital-winnipeg', 'lib/painGuides.ts'],
   '/request-appointment': ['app/request-appointment', 'components/AppointmentRequestForm.tsx'],
   '/insurance': ['app/insurance', 'components/Insurance'],
   '/privacy': ['app/privacy'],

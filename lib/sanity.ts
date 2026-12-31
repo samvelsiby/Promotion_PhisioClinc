@@ -11,8 +11,10 @@ if (!dataset) {
 }
 
 const SANITY_DATASET_URL = `https://${projectId}.api.sanity.io/v${apiVersion}/data/query/${dataset}`
+// Posts replaced by a page. They redirect (legacyRedirects.json), so lists and the sitemap leave them out.
+const RETIRED_POSTS = ['physiotherapy-st-annes-road-st-vital-neighbourhoods']
 // Query only published documents; drafts must never appear on the public site.
-const publishedPosts = '_type == "post" && defined(slug.current) && !(_id in path("drafts.**")) && !(_id in path("versions.**"))'
+const publishedPosts = '_type == "post" && defined(slug.current) && !(_id in path("drafts.**")) && !(_id in path("versions.**")) && !(slug.current in ' + JSON.stringify(RETIRED_POSTS) + ')'
 
 export interface BlogPost {
   _id: string
@@ -25,6 +27,8 @@ export interface BlogPost {
   body?: any[]
   publishedAt?: string
   updatedAt?: string
+  reviewedBy?: string
+  reviewedAt?: string
   mainImageUrl?: string
   mainImageAlt?: string
 }
@@ -79,6 +83,8 @@ export async function fetchBlogPostBySlug(slug: string): Promise<BlogPost | null
     tag,
     readTime,
     body,
+    reviewedBy,
+    reviewedAt,
     publishedAt,
     "updatedAt": _updatedAt,
     relatedLinks[]{label, href},

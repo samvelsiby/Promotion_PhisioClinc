@@ -1,5 +1,6 @@
 import {defineField, defineType} from 'sanity'
 import {isCleanSlug, slugify} from '../lib/slug'
+import {REVIEWERS} from '../lib/reviewers'
 
 export default defineType({
   name: 'post',
@@ -74,6 +75,28 @@ export default defineType({
       title: 'Published At',
       type: 'datetime',
       initialValue: () => new Date().toISOString(),
+    }),
+    defineField({
+      name: 'reviewedBy',
+      title: 'Reviewed by (physiotherapist)',
+      type: 'string',
+      description: 'Choose a name only after that physiotherapist has read and approved this article. The website then shows "Reviewed by" with their name and credentials.',
+      options: {
+        list: Object.entries(REVIEWERS).map(([value, {name, credentials}]) => ({value, title: `${name}, ${credentials}`})),
+      },
+    }),
+    defineField({
+      name: 'reviewedAt',
+      title: 'Date reviewed',
+      type: 'date',
+      description: 'The day the physiotherapist approved the article. Update it after every new review.',
+      validation: (rule) => rule.custom((date, context) => {
+        const reviewer = (context.document as {reviewedBy?: string} | undefined)?.reviewedBy
+        if (reviewer && !date) return 'Add the date this physiotherapist approved the article.'
+        if (!reviewer && date) return 'Choose the physiotherapist who reviewed the article.'
+        if (date && Date.parse(date) > Date.now()) return 'The review date cannot be in the future.'
+        return true
+      }),
     }),
     defineField({
       name: 'relatedLinks',

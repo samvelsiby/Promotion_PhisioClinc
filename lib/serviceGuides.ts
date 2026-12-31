@@ -1,3 +1,5 @@
+import type { ClinicalReview } from '@/lib/reviewers'
+
 /**
  * Full patient-facing copy for service pages that were too thin to be indexed.
  * When a service has a guide, the service page shows these sections in place of
@@ -26,6 +28,10 @@ export interface ServiceGuide {
   faqs: { question: string; answer: string }[]
   /** Closing section: location, booking and related pages. */
   visit: { heading: string; paragraphs: string[] }
+  /** Health information the copy was checked against. */
+  sources?: { label: string; url: string }[]
+  /** Set only after this physiotherapist has read and approved the page. */
+  review?: ClinicalReview
 }
 
 export const serviceGuides: Record<string, ServiceGuide> = {

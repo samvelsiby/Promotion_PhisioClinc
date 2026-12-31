@@ -24,11 +24,11 @@ const serviceLinks = [
 const patientLinks = [
   { label: 'Your first visit', href: '/first-visit' },
   { label: 'About the clinic', href: '/about' },
+  { label: 'St. Vital clinic', href: '/physiotherapy-st-vital-winnipeg' },
   { label: 'Meet our team', href: '/team' },
   { label: 'How we treat', href: '/how-we-treat' },
   { label: 'Insurance & direct billing', href: '/insurance' },
   { label: 'Recovery resources', href: '/blogs' },
-  { label: 'Careers', href: '/careers' },
   { label: 'Contact us', href: '/request-appointment' },
 ]
 

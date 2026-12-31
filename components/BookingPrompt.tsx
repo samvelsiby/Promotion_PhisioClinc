@@ -42,7 +42,7 @@ const HIDE_AFTER_REQUEST_DAYS = 30
 const DAY = 24 * 60 * 60 * 1000
 
 // Pages that already lead with a booking form or are not for patients.
-const EXCLUDED = ['/request-appointment', '/book-online', '/book', '/privacy', '/careers', '/studio']
+const EXCLUDED = ['/request-appointment', '/book-online', '/book', '/privacy', '/studio']
 
 type Trigger = 'delay' | 'scroll' | 'return' | 'reminder' | 'test'
 

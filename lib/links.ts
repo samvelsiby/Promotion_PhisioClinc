@@ -9,7 +9,7 @@ import legacyRedirects from '@/lib/legacyRedirects.json'
  */
 const OWN_HOST = /^\/*(?:https?:\/*)?(?:www\.)?promotionphysiotherapy\.ca(?=$|[/?#])/i
 const TOP_LEVEL_ROUTES = new Set([
-  'about', 'blogs', 'book', 'book-online', 'first-visit', 'how-we-treat', 'insurance',
+  'about', 'blogs', 'book', 'book-online', 'first-visit', 'physiotherapy-st-vital-winnipeg', 'how-we-treat', 'insurance',
   'privacy', 'request-appointment', 'services', 'team', 'what-we-treat',
 ])
 const MOVED = new Map(legacyRedirects.map((rule) => [rule.source, rule.destination]))

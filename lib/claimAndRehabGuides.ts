@@ -7,17 +7,17 @@ import type { ServiceGuide } from '@/lib/serviceGuides'
  * Same copy rules as serviceGuides.ts (CPM advertising standards).
  * Billing sentences follow CLINIC_CONFIRMED in constants.ts.
  */
-const LOCATION = 'Pro-Motion Physiotherapy is at Unit 4 - 567 St. Anne’s Rd in Meadowood, St. Vital, in south Winnipeg. The clinic is open seven days a week, with evening hours Monday to Friday and free parking in front. [Book an assessment online](book:service-text) or call (204) 560-2999.'
+export const LOCATION = 'Pro-Motion Physiotherapy is at Unit 4 - 567 St. Anne’s Rd in Meadowood, St. Vital, in south Winnipeg. The clinic is open seven days a week, with evening hours Monday to Friday and free parking in front. [Book an assessment online](book:service-text) or call (204) 560-2999.'
 const TEAM = 'The physiotherapists are [Ben Bastin Jose, Registered Physiotherapist, BPT](/team/ben-bastin-jose), and [Lijo Paul, Registered Physiotherapist, MPT, BPT](/team/lijo-paul).'
 
 const mpi = CLINIC_CONFIRMED.MPI_DIRECT_BILLING
 const wcb = CLINIC_CONFIRMED.WCB_DIRECT_BILLING
 const funded = CLINIC_CONFIRMED.HIP_KNEE_PROGRAM
 
-const mpiBilling = mpi
+export const mpiBilling = mpi
   ? 'Yes. Pro-Motion Physiotherapy bills Manitoba Public Insurance (MPI) directly for physiotherapy that MPI covers. MPI decides what your claim covers, and reception will tell you before treatment if something is not covered.'
   : 'Pro-Motion Physiotherapy sees patients with MPI injury claims. Call reception at (204) 560-2999 before your visit to confirm how your appointment will be billed. MPI decides what your claim covers.'
-const wcbBilling = wcb
+export const wcbBilling = wcb
   ? 'Yes. Pro-Motion Physiotherapy bills WCB Manitoba directly for physiotherapy that WCB covers. WCB decides what your claim covers, and reception will tell you before treatment if something is not covered.'
   : 'Pro-Motion Physiotherapy sees patients with WCB Manitoba claims. Call reception at (204) 560-2999 before your visit to confirm how your appointment will be billed. WCB decides what your claim covers.'
 const fundedAnswer = 'Manitoba funds physiotherapy after eligible elective hip and knee replacements: up to six individual or ten group sessions, within a set dollar limit, for patients without full private coverage. A referral is not required. Sessions are at participating clinics. ' + (funded

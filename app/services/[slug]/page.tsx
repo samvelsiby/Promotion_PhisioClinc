@@ -14,30 +14,11 @@ import JsonLd from '@/components/JsonLd'
 import { getServiceSchema, getBreadcrumbSchema, getFaqPageSchema } from '@/lib/schema'
 import { serviceGuides as baseGuides, relatedCareLinks } from '@/lib/serviceGuides'
 import { claimAndRehabGuides } from '@/lib/claimAndRehabGuides'
+import { painGuides } from '@/lib/painGuides'
+import ServiceGuideBody from '@/components/ServiceGuideBody'
+import ReviewedBy from '@/components/ReviewedBy'
 
-const serviceGuides = { ...baseGuides, ...claimAndRehabGuides }
-
-// Guide copy marks links as [label](/path); "book:<placement>" is the tracked booking link.
-function GuideText({ text }: { text: string }) {
-  return <>{text.split(/(\[[^\]]+\]\([^)]+\))/g).map((part, index) => {
-    const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part)
-    if (!link) return part
-    if (link[2].startsWith('book:')) {
-      const placement = link[2].slice(5)
-      return <a key={index} className="underline" href={bookingHref(placement)} data-rt-goal={`book-${placement}`}>{link[1]}</a>
-    }
-    return <Link key={index} className="underline" href={link[2]}>{link[1]}</Link>
-  })}</>
-}
-
-function GuideList({ items }: { items: string[] }) {
-  return <ul className="space-y-3">
-    {items.map((item) => <li key={item} className="flex gap-3">
-      <span className="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-[#EC1C24]" />
-      <span className="text-gray-700"><GuideText text={item} /></span>
-    </li>)}
-  </ul>
-}
+const serviceGuides = { ...baseGuides, ...claimAndRehabGuides, ...painGuides }
 
 interface ServicePageProps {
   params: { slug: string }
@@ -110,6 +91,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
               <p className="text-lg text-gray-600 leading-relaxed">
                 {guide?.summary ?? service.description}
               </p>
+              <ReviewedBy review={guide?.review} path={`/services/${params.slug}`} />
             </header>
 
             {/* Image */}
@@ -124,27 +106,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
               />
             </div>
 
-            {guide && <>
-              {guide.sections.map((section) => <section key={section.heading}>
-                <h2 className="text-2xl font-bold text-gray-900 mb-4">{section.heading}</h2>
-                {section.paragraphs?.map((text) => <p key={text} className="mb-4 text-gray-700 leading-relaxed"><GuideText text={text} /></p>)}
-                {section.list && <GuideList items={section.list} />}
-                {section.closing?.map((text) => <p key={text} className="mt-4 text-gray-700 leading-relaxed"><GuideText text={text} /></p>)}
-              </section>)}
-              <section id="faq">
-                <h2 className="text-2xl font-bold text-gray-900 mb-4">Frequently asked questions</h2>
-                <div className="space-y-6">
-                  {guide.faqs.map((faq) => <div key={faq.question}>
-                    <h3 className="text-lg font-semibold text-gray-900">{faq.question}</h3>
-                    <p className="mt-2 text-gray-700 leading-relaxed">{faq.answer}</p>
-                  </div>)}
-                </div>
-              </section>
-              <section>
-                <h2 className="text-2xl font-bold text-gray-900 mb-4">{guide.visit.heading}</h2>
-                {guide.visit.paragraphs.map((text) => <p key={text} className="mb-4 text-gray-700 leading-relaxed"><GuideText text={text} /></p>)}
-              </section>
-            </>}
+            {guide && <ServiceGuideBody guide={guide} />}
 
             {/* Overview */}
             {!guide && service.overview && (
@@ -247,7 +209,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
                   Ready to Start Your Treatment?
                 </h2>
                 <p className="text-gray-600 mb-6">
-                  Book an appointment with our experienced team and take the first step toward recovery.
+                  Book an assessment with a registered physiotherapist, or call reception if you are unsure what to book.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
                   <Link

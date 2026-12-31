@@ -8,6 +8,10 @@ import JsonLd from '@/components/JsonLd'
 import { getArticleSchema, getBreadcrumbSchema } from '@/lib/schema'
 import { bookingHref } from '@/lib/constants'
 import { normalizeHref } from '@/lib/links'
+import { COMPANY_CONTACT } from '@/lib/constants'
+import { toReview } from '@/lib/reviewers'
+import ReviewedBy from '@/components/ReviewedBy'
+import { GuideText } from '@/components/ServiceGuideBody'
 
 export const revalidate = 60
 
@@ -68,6 +72,13 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     'fall-prevention-physiotherapy-in-winnipeg-protecting-seniors-from-the-rising-risk-of-falls': [{ href: '/services/fall-prevention', label: 'fall prevention physiotherapy' }, { href: '/services/wheelchair-seating-positioning', label: 'wheelchair seating and positioning assessments' }],
   }
   const serviceLink = serviceLinks[params.slug]
+  // One relevant sentence per article, linking to the neck, back and St. Vital pages.
+  const careNotes: Record<string, string> = {
+    'understanding-acl-injuries-recovery-timelines-and-the-path-to-ret1urn-to-play': 'A fall or collision that hurts your knee can also strain your spine. Read about [physiotherapy for neck pain and whiplash](/services/neck-pain-relief) or [back pain assessment and treatment](/services/back-pain-sciatica-relief), or see [who works at our St. Vital clinic](/physiotherapy-st-vital-winnipeg).',
+    'hockey-groin-strain-physiotherapy-winnipeg': 'Hockey can be hard on more than the groin. The clinic also treats [low back pain and sciatica](/services/back-pain-sciatica-relief) and [neck pain after a hit or fall](/services/neck-pain-relief). Get [hours, parking and directions for our St. Vital physiotherapy clinic](/physiotherapy-st-vital-winnipeg).',
+    'is-physiotherapy-covered-by-manitoba-health': 'See how payment works for [a neck pain visit](/services/neck-pain-relief) or [a back pain or sciatica visit](/services/back-pain-sciatica-relief), including MPI, WCB and benefits. You can also [find our physiotherapy clinic in St. Vital](/physiotherapy-st-vital-winnipeg).',
+  }
+  const careNote = careNotes[params.slug]
   const topPosts = (allPosts || []).filter((p) => p.slug !== params.slug).slice(0, 4)
 
   return (
@@ -97,13 +108,12 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               <h1 className="mt-2 text-3xl font-semibold leading-tight text-gray-900 sm:text-4xl">
                 {post.title}
               </h1>
-              {(post.publishedAt || post.readTime) && (
-                <p className="mt-3 text-xs text-gray-500 sm:text-sm">
-                  {post.publishedAt && <span>{formatDateLong(post.publishedAt)}</span>}
-                  {post.publishedAt && post.readTime && <span className="mx-1">•</span>}
-                  {post.readTime && <span>{post.readTime}</span>}
-                </p>
-              )}
+              <p className="mt-3 text-xs text-gray-500 sm:text-sm">
+                By <Link href="/team" className="font-medium text-gray-700 underline underline-offset-4">{COMPANY_CONTACT.NAME}</Link>
+                {post.publishedAt && <><span className="mx-1">•</span><span>{formatDateLong(post.publishedAt)}</span></>}
+                {post.readTime && <><span className="mx-1">•</span><span>{post.readTime}</span></>}
+              </p>
+              <ReviewedBy review={toReview(post.reviewedBy, post.reviewedAt)} path={`/blogs/${post.slug}`} />
             </header>
 
             {post.mainImageUrl && (
@@ -134,6 +144,10 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 <h2 id="related-clinic-care">Discuss your recovery with a physiotherapist</h2>
                 <p>This article provides general information. Your assessment, goals and any recommendations from your healthcare team determine your individual care plan.</p>
                 <p>Explore {serviceLink.map((link, index) => <span key={link.href}>{index > 0 && ' and '}<Link href={link.href}>{link.label}</Link></span>)} at Pro-Motion in Meadowood, St. Vital, or <Link href="/first-visit">prepare for your first appointment</Link>.</p>
+              </section>}
+              {careNote && <section aria-labelledby="related-care">
+                <h2 id="related-care">Related care at our clinic</h2>
+                <p><GuideText text={careNote} /></p>
               </section>}
             </article>
           </section>
